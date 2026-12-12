@@ -10,6 +10,7 @@
 * [fetchCurrencies](#fetchcurrencies)
 * [fetchBalance](#fetchbalance)
 * [transfer](#transfer)
+* [fetchL3OrderBook](#fetchl3orderbook)
 * [fetchOrderBook](#fetchorderbook)
 * [fetchTickers](#fetchtickers)
 * [fetchTicker](#fetchticker)
@@ -157,13 +158,35 @@ bitfinex.transfer (code, amount, fromAccount, toAccount, params?)
 ```
 
 
+<a name="fetchL3OrderBook" id="fetchl3orderbook"></a>
+
+### fetchL3OrderBook{docsify-ignore}
+fetches level 3 information on open orders with bid (buy) and ask (sell) prices, volumes and other data
+
+**Kind**: instance method of [<code>bitfinex</code>](#bitfinex)  
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
+
+**See**: https://docs.bitfinex.com/reference/rest-public-book  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| symbol | <code>string</code> | Yes | unified market symbol |
+| limit | <code>int</code> | No | max number of orders to return, default is undefined |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+bitfinex.fetchL3OrderBook (symbol, limit?, params?)
+```
+
+
 <a name="fetchOrderBook" id="fetchorderbook"></a>
 
 ### fetchOrderBook{docsify-ignore}
 fetches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>bitfinex</code>](#bitfinex)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://docs.bitfinex.com/reference/rest-public-book  
 
@@ -339,12 +362,12 @@ cancel all open orders
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
-| symbol | <code>string</code> | Yes | unified market symbol, only orders in the market of this symbol are cancelled when symbol is not undefined |
+| symbol | <code>string</code> | No | unified market symbol, only orders in the market of this symbol are cancelled when symbol is not undefined |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 
 
 ```javascript
-bitfinex.cancelAllOrders (symbol, params?)
+bitfinex.cancelAllOrders (symbol?, params?)
 ```
 
 
@@ -655,12 +678,12 @@ make a withdrawal
 | code | <code>string</code> | Yes | unified currency code |
 | amount | <code>float</code> | Yes | the amount to withdraw |
 | address | <code>string</code> | Yes | the address to withdraw to |
-| tag | <code>string</code> | Yes |  |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.tag | <code>string</code> | No | memo / destination tag, required for currencies in options['withdrawTagRequiredCurrencies'] |
 
 
 ```javascript
-bitfinex.withdraw (code, amount, address, tag, params?)
+bitfinex.withdraw (code, amount, address, params?)
 ```
 
 
@@ -1084,7 +1107,7 @@ bitfinex.unWatchTicker (symbol, params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>bitfinex</code>](#bitfinex)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 
 | Param | Type | Required | Description |

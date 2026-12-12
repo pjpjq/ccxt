@@ -93,10 +93,11 @@ function ensureWhitelistedFile(filePath) {
         throw new Error('path module is not available');
     }
     const sanitizedFilePath = pathSyncModule.resolve(filePath);
-    if ((sanitizedFilePath.startsWith(filePath) && sanitizedFilePath.endsWith('.ccxtfile')) || sanitizedFilePath.endsWith('.wasm')) {
+    const exts = ['ccxtfile', 'pem', 'wasm'];
+    if (exts.some(ext => sanitizedFilePath.endsWith('.' + ext))) {
         return;
     }
-    throw new Error('invalid file path: ' + filePath);
+    throw new Error('invalid file path: ' + filePath + ', allowed extensions are: ' + exts.join(' | '));
 }
 /*  ------------------------------------------------------------------------ */
 /**
@@ -106,12 +107,16 @@ function ensureWhitelistedFile(filePath) {
  * @returns File contents as string, or undefined in browser
  */
 function readFile(path, encoding = 'utf8') {
+    // encoding null → Node returns Buffer (binary); default 'utf8' returns string
     if (!platform.isNode || fsSyncModule === null) {
         // Sync module not initialized yet
         return undefined;
     }
     ensureWhitelistedFile(path);
     try {
+        if (encoding === null) {
+            return fsSyncModule.readFileSync(path);
+        }
         return fsSyncModule.readFileSync(path, encoding);
     }
     catch (e) {

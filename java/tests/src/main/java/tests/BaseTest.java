@@ -11,12 +11,10 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
+import io.github.ccxt.BaseExchange;
 import io.github.ccxt.Exchange;
-import io.github.ccxt.Helpers;
-import io.github.ccxt.base.Crypto;
 import io.github.ccxt.base.Functions;
 import io.github.ccxt.base.JsonHelper;
-import io.github.ccxt.base.NumberHelpers;
 
 public class BaseTest {
 
@@ -29,38 +27,6 @@ public class BaseTest {
     public int TICK_SIZE = Exchange.TICK_SIZE;
     public int NO_PADDING = Exchange.NO_PADDING;
     public int PAD_WITH_ZERO = Exchange.PAD_WITH_ZERO;
-
-    public static String sha1() {
-        return "sha1";
-    }
-
-    public static String sha256() {
-        return "sha256";
-    }
-
-    public static String sha384() {
-        return "sha384";
-    }
-
-    public static String sha512() {
-        return "sha512";
-    }
-
-    public static String md5() {
-        return "md5";
-    }
-
-    public static String ed25519() {
-        return "ed25519";
-    }
-
-    public static String keccak() {
-        return "keccak";
-    }
-
-    public static String secp256k1() {
-        return "secp256k1";
-    }
 
     public static void Assert(Object condition2, Object message2) {
         boolean condition = true;
@@ -88,225 +54,7 @@ public class BaseTest {
         Assert(condition2, null);
     }
 
-    public static boolean equals(Object a, Object b) {
-        if (a == b) return true;
-        // one null, one not
-        if (a == null || b == null) return false;
-
-        // List deep compare
-        if (a instanceof List<?> list1) {
-            if (!(b instanceof List<?> list2)) return false;
-            if (list1.size() != list2.size()) return false;
-
-            for (int i = 0; i < list1.size(); i++) {
-                Object item1 = list1.get(i);
-                Object item2 = list2.get(i);
-                if (!equals(item1, item2)) return false; // recursive
-            }
-            return true;
-        }
-
-        if (a instanceof Map<?, ?> map1) {
-            if (!(b instanceof Map<?, ?> map2)) return false;
-
-            for (Map.Entry<?, ?> e : map1.entrySet()) {
-                Object key = e.getKey();
-                if (!(key instanceof String)) {
-                    return false;
-                }
-                if (!map2.containsKey(key)) return false;
-                if (!equals(e.getValue(), map2.get(key))) return false;
-            }
-            return true;
-        }
-
-        return isEqual(a, b);
-    }
-
-    public static Object mod(Object a, Object b) {
-        return Helpers.mod(a, b);
-    }
-
-    public static CompletableFuture<List<Object>> promiseAll(Object a) {
-        return Helpers.promiseAll(a);
-    }
-
-    public static Object getValue(Object a, Object b) {
-        return Helpers.GetValue(a, b);
-    }
-
-    public static boolean inOp(Object a, Object b) {
-        return Helpers.inOp(a, b);
-    }
-
-    public static int getIndexOf(Object a, Object b) {
-        return Helpers.getIndexOf(a, b);
-    }
-
-    public static Object getArrayLength(Object a) {
-        return Helpers.getArrayLength(a);
-    }
-
-    public static boolean isLessThan(Object a, Object b) {
-        return Helpers.isLessThan(a, b);
-    }
-
-    public static boolean isGreaterThan(Object a, Object b) {
-        return Helpers.isGreaterThan(a, b);
-    }
-
-    public static boolean isGreaterThanOrEqual(Object a, Object b) {
-        return Helpers.isGreaterThanOrEqual(a, b);
-    }
-
-    public static boolean isLessThanOrEqual(Object a, Object b) {
-        return Helpers.isLessThanOrEqual(a, b);
-    }
-
-    public static Object mathMax(Object a, Object b) {
-        return Helpers.mathMax(a, b);
-    }
-
-    public static Object add(Object a, Object b) {
-        return Helpers.add(a, b);
-    }
-
-    public static Object multiply(Object a, Object b) {
-        return Helpers.multiply(a, b);
-    }
-
-    public static Object subtract(Object a, Object b) {
-        return Helpers.subtract(a, b);
-    }
-
-    public static Object divide(Object a, Object b) {
-        return Helpers.divide(a, b);
-    }
-
-    public static Object toStringOrNull(Object a) {
-        return Helpers.toStringOrNull(a);
-    }
-
-    public static boolean isEqual(Object a, Object b) {
-        return Helpers.isEqual(a, b);
-    }
-
-    public static boolean isTrue(Object a) {
-        return Helpers.isTrue(a);
-    }
-
-    public static Object encode(Object a) {
-        return a;
-    }
-
-    // hash/hmac/rsa/ecdsa/jwt/crc32
-    public static Object hash(Object request, Object algorithm, Object digest) {
-        return Crypto.hash(request, algorithm, digest);
-    }
-
-    public static Object hash(Object request) {
-        return Crypto.hash(request, null, null);
-    }
-
-    public static Object hash(Object request, Object algorithm) {
-        return Crypto.hash(request, algorithm, null);
-    }
-
-    public static String hmac(
-        Object request,
-        Object secret,
-        Object algorithm,
-        String digest
-    ) {
-        return Crypto.hmac(request, secret, algorithm, digest);
-    }
-
-    public static String hmac(Object request, Object secret) {
-        return Crypto.hmac(request, secret, null, "hex");
-    }
-
-    public static String hmac(Object request, Object secret, Object algorithm) {
-        return Crypto.hmac(request, secret, algorithm, "hex");
-    }
-
-    public static String rsa(Object request, Object secret, Object alg) {
-        return Crypto.rsa(request, secret, alg);
-    }
-
-    public static String rsa(Object request, Object secret) {
-        return Crypto.rsa(request, secret, null);
-    }
-
-    public static Object ecdsa(
-        Object request,
-        Object secret,
-        Object alg,
-        Object stub
-    ) {
-        return Crypto.Ecdsa(request, secret, alg, stub);
-    }
-
-    public static Object ecdsa(Object request, Object secret) {
-        return Crypto.Ecdsa(request, secret, null, null);
-    }
-
-    public static Object ecdsa(Object request, Object secret, Object alg) {
-        return Crypto.Ecdsa(request, secret, alg, null);
-    }
-
-    public String jwt(Object data, Object secret, Object alg, boolean isRsa) {
-        return Crypto.Jwt(data, secret, alg, isRsa, null);
-    }
-
-    public String jwt(Object data, Object secret) {
-        return Crypto.Jwt(data, secret, null, false, null);
-    }
-
-    public String jwt(Object data, Object secret, Object alg) {
-        return Crypto.Jwt(data, secret, alg, false, null);
-    }
-
-    public static Object crc32(Object str, Object signed) {
-        return Crypto.Crc32(str, signed);
-    }
-
-    public static Object crc32(Object str) {
-        return Crypto.Crc32(str, null);
-    }
-
-    // --- instance passthroughs ---
-
-    public String decimalToPrecision(
-        Object a,
-        Object b,
-        Object c,
-        Object d,
-        Object e
-    ) {
-        return NumberHelpers.decimalToPrecision(a, b, c, d, e);
-    }
-
-    public String decimalToPrecision(Object a, Object b) {
-        return NumberHelpers.decimalToPrecision(a, b, null, null, null);
-    }
-
-    public String decimalToPrecision(Object a, Object b, Object c) {
-        return NumberHelpers.decimalToPrecision(a, b, c, null, null);
-    }
-
-    public String decimalToPrecision(Object a, Object b, Object c, Object d) {
-        return NumberHelpers.decimalToPrecision(a, b, c, d, null);
-    }
-
-    public String numberToString(Object number) {
-        return NumberHelpers.numberToString(number);
-    }
-
     // Equal methods
-
-    public static Object deepEqual(Object a, Object b) {
-        return Helpers.isEqual(Functions.json(a), Functions.json(b));
-    }
 
     public static void AssertDeepEqual(
         Exchange exchange,
@@ -316,20 +64,8 @@ public class BaseTest {
         Object b
     ) {
         Assert(
-            deepEqual(a, b),
-            Helpers.add(
-                Helpers.add(
-                    Helpers.add(
-                        Helpers.add(
-                            "two dicts do not match: ",
-                            Functions.json(a)
-                        ),
-                        " != "
-                    ),
-                    Functions.json(b)
-                ),
-                method
-            )
+            Objects.equals(Functions.json(a), Functions.json(b)),
+            "two dicts do not match: " + Functions.json(a) + " != " + Functions.json(b) + method
         );
     }
 
@@ -348,8 +84,15 @@ public class BaseTest {
 
     public static void dump(Object... messObjects) {
         StringBuilder sb = new StringBuilder();
+        // join with spaces like console.log / print do in the other lanes:
+        // glued args broke the [INFO] TESTING <exchange> <method> markers that
+        // run-tests.js diffs on RUNTEST_TIMED_OUT, so the java lane reported a
+        // phantom ".java{symbol=null,.method" instead of the stalled methods
         for (Object obj : messObjects) {
-            sb.append(Helpers.toStringOrNull(obj));
+            if (sb.length() > 0) {
+                sb.append(' ');
+            }
+            sb.append(obj);
         }
         System.out.println(sb.toString());
     }
@@ -369,10 +112,6 @@ public class BaseTest {
     public boolean isAmd64() {
         String arch = System.getProperty("os.arch").toLowerCase();
         return arch.contains("amd64") || arch.contains("x86_64");
-    }
-
-    public static boolean isLinux() {
-        return System.getProperty("os.name").toLowerCase().contains("linux");
     }
 
     public String exceptionMessage(Object e) {
@@ -412,22 +151,93 @@ public class BaseTest {
         return CompletableFuture.completedFuture(null);
     }
 
-    public static boolean isNullValue(Object value) {
-        return value == null;
-    }
-
-    public static Object convertAscii(Object data) {
-        return data; // stub for now todo check
-    }
-
-    public static Object jsonStringify(Object data) {
-        return Functions.json(data);
-    }
-
-    public static Exchange setFetchResponse(Object exchange2, Object response) {
-        var exchange = (Exchange) exchange2;
+    public static BaseExchange setFetchResponse(Object exchange2, Object response) {
+        // BaseExchange, not Exchange — prediction venues don't extend the crypto tier
+        var exchange = (BaseExchange) exchange2;
         exchange.setFetchResponse(response);
         return exchange;
+    }
+
+    public static BaseExchange setFetchResponseByUrl(Object exchange2, Object responsesByUrl) {
+        var exchange = (BaseExchange) exchange2;
+        exchange.setFetchResponseByUrl(responsesByUrl);
+        return exchange;
+    }
+
+    public static Object setupWsMockTransport(Object exchange2, Object url) {
+        // put the ws client for the given url into an "already connected" state
+        // with a transport stub, so watch* methods never open a real socket;
+        // everything above the socket (subscriptions, futures, caches, message
+        // routing) runs unmodified
+        // block sleeps synchronously for the rest of the run — joining a
+        // delayed future inside a ForkJoinPool worker can steal the pending
+        // watch task onto the injector's own stack and deadlock the test
+        BaseExchange.syncSleep = true;
+        var exchange = (BaseExchange) exchange2;
+        var client = exchange.client(url);
+        client.startedConnecting = true;
+        client.isMock = true;
+        client.isConnected = true;
+        client.connected.complete(true);
+        return exchange;
+    }
+
+    public static void injectWsMessage(Object exchange2, Object url, Object message) {
+        // feed one already-json-parsed frame into the exchange's ws message
+        // handler - the same entry point the real transport invokes
+        var exchange = (BaseExchange) exchange2;
+        var client = exchange.client(url);
+        try {
+            client.dispatchMessage(message);
+        } catch (Exception e) {
+            // mirror the real transport (WsClient.onMessage): a handler that throws must
+            // fail the pending watch futures, otherwise the watch side of the static test
+            // joins forever and the whole suite hangs instead of reporting the error
+            System.err.println("[STATIC_WS] handleMessage threw on injected frame: " + e);
+            e.printStackTrace();
+            client.reject(e);
+        }
+    }
+
+    public static List<Object> getWsSentMessages(Object exchange2, Object url) {
+        // the frames the exchange sent over the mocked transport, already parsed
+        var exchange = (BaseExchange) exchange2;
+        var client = exchange.client(url);
+        return client.mockSentMessages;
+    }
+
+    public static boolean wsClientHasPendingFutures(Object exchange2, Object url) {
+        // whether the watch flow is currently awaiting a message - the frame
+        // injector polls this instead of relying on a fixed head-start sleep
+        var exchange = (BaseExchange) exchange2;
+        var client = exchange.client(url);
+        return !((java.util.Map<?, ?>) client.futures).isEmpty();
+    }
+
+    private static final java.util.Set<Object> wsCompletedClients =
+        java.util.Collections.synchronizedSet(new java.util.HashSet<Object>());
+
+    public static void markWsTestCompleted(Object exchange2, Object url) {
+        // the watch side of a static ws test flags completion here so the
+        // frame injector's rejection loop knows it can stop
+        var exchange = (BaseExchange) exchange2;
+        var client = exchange.client(url);
+        wsCompletedClients.add(client);
+    }
+
+    public static boolean isWsTestCompleted(Object exchange2, Object url) {
+        var exchange = (BaseExchange) exchange2;
+        var client = exchange.client(url);
+        return wsCompletedClients.contains(client);
+    }
+
+    public static void rejectPendingWsFutures(Object exchange2, Object url) {
+        // reject any futures the injected frames did not resolve, so a broken
+        // fixture fails the test instead of hanging it; resolved futures are
+        // already removed from the futures map, so only pending ones remain
+        var exchange = (BaseExchange) exchange2;
+        var client = exchange.client(url);
+        client.reject(new io.github.ccxt.errors.ExchangeError("static ws test: the injected messages did not resolve the watch future"));
     }
 
     @SuppressWarnings("unchecked")
@@ -437,6 +247,21 @@ public class BaseTest {
         Object... args
     ) throws Exception {
         throw new Exception("Not implemented");
+    }
+
+    // JSON fixtures carry ids as bare numbers; a String-typed parameter takes the decimal text.
+    private static Object coerceArg(Class<?> target, Object value) {
+        if (value instanceof Number && target == String.class) {
+            return (value instanceof Long || value instanceof Integer) ? String.valueOf(value) : java.math.BigDecimal.valueOf(((Number) value).doubleValue()).toPlainString();
+        }
+        // JSON numbers parse as Integer/Double; typed Long/Double slots take the widened value
+        if (value instanceof Number n && target == Long.class) {
+            return n.longValue();
+        }
+        if (value instanceof Number n && target == Double.class) {
+            return n.doubleValue();
+        }
+        return value;
     }
 
     @SuppressWarnings("unchecked")
@@ -464,19 +289,19 @@ public class BaseTest {
 
         Class<?> clazz = exchange.getClass();
 
-        // Prefer varargs methods (the untyped transpiled methods returning
-        // CompletableFuture<Object>) over typed overloads (String/Long/Map params
-        // returning sync typed objects). The test harness passes JSON-parsed args
-        // which have Integer (not Long) for numbers, causing "argument type mismatch"
-        // with typed overloads. Varargs methods accept Object and work with any type.
+        // Every exchange method has ONE typed signature returning a CompletableFuture; the
+        // typed-surface defaults of the same name return sync values. Take the future-returning
+        // method with the fewest parameters that still takes every argument.
         Method fallback = null;
         for (Method m : clazz.getMethods()) {
-            if (!m.getName().equals(methodName)) continue;
-            if (m.isVarArgs()) {
-                method = m;
-                break;
+            if (!m.getName().equals(methodName) || m.isBridge()) continue;
+            int n = m.getParameterCount();
+            if (!(m.isVarArgs() ? realArgs.size() >= n - 1 : n >= realArgs.size())) continue;
+            if (!CompletableFuture.class.isAssignableFrom(m.getReturnType())) {
+                if (fallback == null) fallback = m;
+                continue;
             }
-            if (fallback == null) fallback = m;
+            if (method == null || n < method.getParameterCount()) method = m;
         }
         if (method == null) method = fallback;
 
@@ -496,7 +321,7 @@ public class BaseTest {
             // fill fixed args
             invokeArgs = new Object[parameterTypes.length];
             for (int i = 0; i < fixedCount; i++) {
-                invokeArgs[i] = (i < realArgs.size()) ? realArgs.get(i) : null;
+                invokeArgs[i] = coerceArg(parameterTypes[i], (i < realArgs.size()) ? realArgs.get(i) : null);
             }
 
             // pack remaining args into an array for the varargs parameter
@@ -512,47 +337,43 @@ public class BaseTest {
             invokeArgs[parameterTypes.length - 1] = varArgArray;
 
         } else {
-            // non-varargs: your old approach is fine
+            // omitted trailing arguments: null (TS undefined), a params bag gets the TS default {}
             invokeArgs = new Object[parameterTypes.length];
             for (int i = 0; i < parameterTypes.length; i++) {
-                invokeArgs[i] = (i < realArgs.size()) ? realArgs.get(i) : null;
+                if (i >= realArgs.size() && parameterTypes[i] == Map.class) {
+                    invokeArgs[i] = new java.util.HashMap<String, Object>();
+                } else {
+                    invokeArgs[i] = coerceArg(parameterTypes[i], (i < realArgs.size()) ? realArgs.get(i) : null);
+                }
             }
         }
 
         Object result = method.invoke(exchange, invokeArgs);
 
         if (result instanceof CompletableFuture<?>) {
-            return (CompletableFuture<Object>) result;
+            // isolate the join from the ForkJoinPool: joining a common-pool
+            // future from a common-pool worker lets the pool "help" by
+            // stealing queued tasks (helpAsyncBlocker) onto the caller's
+            // stack — in the ws static test harness the watch side could
+            // steal the frame-injector task and deadlock beneath it. the
+            // wrapper joins on a dedicated plain thread and hands back a
+            // future whose executor is not the common pool, so joining it
+            // never steals anything.
+            CompletableFuture<Object> inner = (CompletableFuture<Object>) result;
+            return CompletableFuture.supplyAsync(() -> inner.join(), isolatedJoinPool);
         }
 
         return CompletableFuture.completedFuture(result);
     }
 
-    public static Exception getRootException(Exception exc) {
-        if (exc == null) {
-            return null;
-        }
-        // Walk the entire cause chain rather than peeking one level. The
-        // virtual-thread + CompletableFuture pipeline wraps the original
-        // ccxt exception (AuthenticationError, NotSupported, etc.) under
-        // CompletionException → RuntimeException, which made the
-        // `isAuthError`/`isNotSupported` instanceof checks at the call site
-        // miss every typed ccxt error and report it as TEST_FAILURE instead
-        // of being skipped per the public-test policy.
-        Throwable cur = exc;
-        Throwable last = exc;
-        int depth = 0;
-        while (cur != null && depth < 10) {
-            last = cur;
-            cur = cur.getCause();
-            depth++;
-        }
-        return (last instanceof Exception) ? (Exception) last : exc;
-    }
-
-    public static Object jsonParse(Object jsonString) {
-        return JsonHelper.deserialize((String) jsonString);
-    }
+    // plain (non-ForkJoin) threads used to await exchange futures — see
+    // callExchangeMethodDynamically
+    private static final java.util.concurrent.ExecutorService isolatedJoinPool =
+        java.util.concurrent.Executors.newCachedThreadPool(runnable -> {
+            Thread thread = new Thread(runnable, "ccxt-test-isolated-join");
+            thread.setDaemon(true);
+            return thread;
+        });
 
     public static Object getExchangeProp(Object exchange, Object prop) {
         return getExchangeProp(exchange, prop, null);
@@ -662,7 +483,13 @@ public class BaseTest {
         }
     }
 
-    public static Exchange initExchange(Object exchangeId, Object exchangeArgs, boolean isWs) {
+    public static BaseExchange initExchange(Object exchangeId, Object exchangeArgs, Object isWs2) {
+        // the transpiled tests pass the isWs flag as an Object
+        var isWs = (isWs2 == null) ? false : (boolean) isWs2;
+        return initExchange(exchangeId, exchangeArgs, isWs);
+    }
+
+    public static BaseExchange initExchange(Object exchangeId, Object exchangeArgs, boolean isWs) {
         if (!(exchangeId instanceof String)) {
             return null;
         }
@@ -678,15 +505,14 @@ public class BaseTest {
             return new Exchange(exchangeArgs);
         }
 
-        return Exchange.dynamicallyCreateInstance(id, exchangeArgs, isWs);
+        // --prediction routes ids that exist in both packages (hyperliquid) to the
+        // prediction-markets namespace, mirroring the js/python test harnesses
+        boolean forcePrediction = getCliArgValue("--prediction");
+        return Exchange.dynamicallyCreateInstance(id, exchangeArgs, isWs, forcePrediction);
     }
 
-    public static Exchange initExchange(Object exchangeId, Object exchangeArgs) {
+    public static BaseExchange initExchange(Object exchangeId, Object exchangeArgs) {
         return initExchange(exchangeId, exchangeArgs, false);
-    }
-
-    public static Object getEnvVars() {
-        return System.getenv();
     }
 
     public String getLang() {
@@ -701,38 +527,33 @@ public class BaseTest {
             Object properties,
             boolean ws
     ) {
-        return CompletableFuture.supplyAsync(() -> getTestFilesHelper(properties, ws));
-    }
+        return CompletableFuture.supplyAsync(() -> {
+            final List<String> keys = new ArrayList<>();
 
-
-    public static Map<String, Object> getTestFilesHelper(Object properties, boolean ws) {
-        // Accept either List<?> or any Collection<?>; otherwise treat as empty.
-        final List<String> keys = new ArrayList<>();
-
-        if (properties instanceof Collection<?> c) {
-            for (Object o : c) {
-                if (o != null) keys.add(String.valueOf(o));
+            if (properties instanceof Collection<?> c) {
+                for (Object o : c) {
+                    if (o != null) keys.add(String.valueOf(o));
+                }
             }
-        }
 
-        keys.add("features");
+            keys.add("features");
 
-        final String basePackage = ws ? "tests.exchange.ws" : "tests.exchange";
-        final Map<String, Object> testClasses = new HashMap<>();
+            final String basePackage = ws ? "tests.exchange.ws" : "tests.exchange";
+            final Map<String, Object> testClasses = new HashMap<>();
 
-        for (String key : keys) {
-            if (key == null || key.isBlank()) continue;
+            for (String key : keys) {
+                if (key == null || key.isBlank()) continue;
 
-            // "fetchTicker" -> "TestFetchTicker"
-            String className = basePackage + ".Test" + capitalizeFirst(key);
+                String className = basePackage + ".Test" + capitalizeFirst(key);
 
-            Class<?> clazz = tryLoadClass(className);
-            if (clazz != null) {
-                testClasses.put(key, clazz);
+                Class<?> clazz = tryLoadClass(className);
+                if (clazz != null) {
+                    testClasses.put(key, clazz);
+                }
             }
-        }
 
-        return testClasses;
+            return testClasses;
+        });
     }
 
     private static String capitalizeFirst(String s) {

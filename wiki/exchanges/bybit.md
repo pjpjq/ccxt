@@ -8,6 +8,7 @@
 * [enableDemoTrading](#enabledemotrading)
 * [isUnifiedEnabled](#isunifiedenabled)
 * [upgradeUnifiedTradeAccount](#upgradeunifiedtradeaccount)
+* [fetchStatus](#fetchstatus)
 * [fetchTime](#fetchtime)
 * [fetchCurrencies](#fetchcurrencies)
 * [fetchMarkets](#fetchmarkets)
@@ -21,7 +22,7 @@
 * [fetchOrderBook](#fetchorderbook)
 * [fetchBalance](#fetchbalance)
 * [createMarketBuyOrderWithCost](#createmarketbuyorderwithcost)
-* [createMarkeSellOrderWithCost](#createmarkesellorderwithcost)
+* [createMarketSellOrderWithCost](#createmarketsellorderwithcost)
 * [createOrder](#createorder)
 * [createOrders](#createorders)
 * [editOrder](#editorder)
@@ -33,7 +34,6 @@
 * [cancelAllOrders](#cancelallorders)
 * [fetchOrderClassic](#fetchorderclassic)
 * [fetchOrder](#fetchorder)
-* [fetchOrders](#fetchorders)
 * [fetchOrdersClassic](#fetchordersclassic)
 * [fetchClosedOrder](#fetchclosedorder)
 * [fetchOpenOrder](#fetchopenorder)
@@ -95,6 +95,7 @@
 * [unWatchTickers](#unwatchtickers)
 * [unWatchTicker](#unwatchticker)
 * [watchBidsAsks](#watchbidsasks)
+* [unWatchBidsAsks](#unwatchbidsasks)
 * [watchOHLCV](#watchohlcv)
 * [watchOHLCVForSymbols](#watchohlcvforsymbols)
 * [unWatchOHLCVForSymbols](#unwatchohlcvforsymbols)
@@ -122,7 +123,6 @@
 enables or disables demo trading mode
 
 **Kind**: instance method of [<code>bybit</code>](#bybit)  
-
 **See**: https://bybit-exchange.github.io/docs/v5/demo  
 
 | Param | Type | Required | Description |
@@ -176,6 +176,26 @@ upgrades the account to unified trade account *warning* this is irreversible
 
 ```javascript
 bybit.upgradeUnifiedTradeAccount (params?)
+```
+
+
+<a name="fetchStatus" id="fetchstatus"></a>
+
+### fetchStatus{docsify-ignore}
+the latest known information on the availability of the exchange API
+
+**Kind**: instance method of [<code>bybit</code>](#bybit)  
+**Returns**: <code>object</code> - a [status structure](https://docs.ccxt.com/#/?id=exchange-status-structure)
+
+**See**: https://bybit-exchange.github.io/docs/v5/system-status  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+bybit.fetchStatus (params?)
 ```
 
 
@@ -415,7 +435,7 @@ bybit.fetchTrades (symbol, since?, limit?, params?)
 fetches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>bybit</code>](#bybit)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://bybit-exchange.github.io/docs/v5/market/orderbook  
 
@@ -479,9 +499,9 @@ bybit.createMarketBuyOrderWithCost (symbol, cost, params?)
 ```
 
 
-<a name="createMarkeSellOrderWithCost" id="createmarkesellorderwithcost"></a>
+<a name="createMarketSellOrderWithCost" id="createmarketsellorderwithcost"></a>
 
-### createMarkeSellOrderWithCost{docsify-ignore}
+### createMarketSellOrderWithCost{docsify-ignore}
 create a market sell order by providing the symbol and cost
 
 **Kind**: instance method of [<code>bybit</code>](#bybit)  
@@ -497,7 +517,7 @@ create a market sell order by providing the symbol and cost
 
 
 ```javascript
-bybit.createMarkeSellOrderWithCost (symbol, cost, params?)
+bybit.createMarketSellOrderWithCost (symbol, cost, params?)
 ```
 
 
@@ -544,6 +564,7 @@ create a trade order
 | params.trailingAmount | <code>string</code> | No | the quote amount to trail away from the current market price |
 | params.trailingTriggerPrice | <code>string</code> | No | the price to trigger a trailing order, default uses the price argument |
 | params.tradingStopEndpoint | <code>boolean</code> | No | whether to enforce using the tradingStop (https://bybit-exchange.github.io/docs/v5/position/trading-stop) endpoint, makes difference when submitting single tp/sl order |
+| params.rpiTakerAccess | <code>boolean</code> | No | set to true to match a taker order against retail price improvement quotes (https://announcements.bybit.com/en/article/rpi-liquidity-now-available-to-api-taker-orders-bltb943887bfa4c4d17/), supported order combinations: (1) orderType=Market; (2) orderType=Limit with timeInForce=IOC or FOK |
 
 
 ```javascript
@@ -738,7 +759,7 @@ cancel all open orders
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
-| symbol | <code>string</code> | Yes | unified market symbol, only orders in the market of this symbol are cancelled when symbol is not undefined |
+| symbol | <code>string</code> | No | unified market symbol, only orders in the market of this symbol are cancelled when symbol is not undefined |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 | params.trigger | <code>boolean</code> | No | true if trigger order |
 | params.stop | <code>boolean</code> | No | alias for trigger |
@@ -749,7 +770,7 @@ cancel all open orders
 
 
 ```javascript
-bybit.cancelAllOrders (symbol, params?)
+bybit.cancelAllOrders (symbol?, params?)
 ```
 
 
@@ -795,36 +816,6 @@ bybit.fetchOrderClassic (id, symbol, params?)
 
 ```javascript
 bybit.fetchOrder (id, symbol, params?)
-```
-
-
-<a name="fetchOrders" id="fetchorders"></a>
-
-### fetchOrders{docsify-ignore}
-*classic accounts only/ spot not supported* fetches information on multiple orders made by the user *classic accounts only/ spot not supported*
-
-**Kind**: instance method of [<code>bybit</code>](#bybit)  
-**Returns**: <code>Array&lt;Order&gt;</code> - a list of [order structures](https://docs.ccxt.com/?id=order-structure)
-
-**See**: https://bybit-exchange.github.io/docs/v5/order/order-list  
-
-| Param | Type | Required | Description |
-| --- | --- | --- | --- |
-| symbol | <code>string</code> | Yes | unified market symbol of the market orders were made in |
-| since | <code>int</code> | No | the earliest time in ms to fetch orders for |
-| limit | <code>int</code> | No | the maximum number of order structures to retrieve |
-| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
-| params.trigger | <code>boolean</code> | No | true if trigger order |
-| params.stop | <code>boolean</code> | No | alias for trigger |
-| params.type | <code>string</code> | No | market type, ['swap', 'option'] |
-| params.subType | <code>string</code> | No | market subType, ['linear', 'inverse'] |
-| params.orderFilter | <code>string</code> | No | 'Order' or 'StopOrder' or 'tpslOrder' |
-| params.until | <code>int</code> | No | the latest time in ms to fetch entries for |
-| params.paginate | <code>boolean</code> | No | default false, when true will automatically paginate by calling this endpoint multiple times. See in the docs all the [availble parameters](https://github.com/ccxt/ccxt/wiki/Manual#pagination-params) |
-
-
-```javascript
-bybit.fetchOrders (symbol, since?, limit?, params?)
 ```
 
 
@@ -1222,13 +1213,13 @@ make a withdrawal
 | code | <code>string</code> | Yes | unified currency code |
 | amount | <code>float</code> | Yes | the amount to withdraw |
 | address | <code>string</code> | Yes | the address to withdraw to |
-| tag | <code>string</code> | Yes |  |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.tag | <code>string</code> | No | memo / destination tag, required for currencies in options['withdrawTagRequiredCurrencies'] |
 | params.accountType | <code>string</code> | No | 'UTA', 'FUND', 'FUND,UTA', and 'SPOT (for classic accounts only) |
 
 
 ```javascript
-bybit.withdraw (code, amount, address, tag, params?)
+bybit.withdraw (code, amount, address, params?)
 ```
 
 
@@ -1410,9 +1401,10 @@ Gets the total amount of unsettled contracts. In other words, the total number o
 | --- | --- | --- | --- |
 | symbol | <code>string</code> | Yes | Unified market symbol |
 | timeframe | <code>string</code> | Yes | "5m", 15m, 30m, 1h, 4h, 1d |
-| since | <code>int</code> | No | Not used by Bybit |
+| since | <code>int</code> | No | Timestamp in ms of the earliest open interest to fetch |
 | limit | <code>int</code> | No | The number of open interest structures to return. Max 200, default 50 |
 | params | <code>object</code> | No | Exchange specific parameters |
+| params.until | <code>int</code> | No | Timestamp in ms of the latest open interest to fetch |
 | params.paginate | <code>boolean</code> | No | default false, when true will automatically paginate by calling this endpoint multiple times. See in the docs all the [availble parameters](https://github.com/ccxt/ccxt/wiki/Manual#pagination-params) |
 
 
@@ -1429,12 +1421,13 @@ fetch the rate of interest to borrow a currency for margin trading
 **Kind**: instance method of [<code>bybit</code>](#bybit)  
 **Returns**: <code>object</code> - a [borrow rate structure](https://docs.ccxt.com/?id=borrow-rate-structure)
 
-**See**: https://bybit-exchange.github.io/docs/zh-TW/v5/spot-margin-normal/interest-quota  
+**See**: https://bybit-exchange.github.io/docs/v5/spot-margin-uta/vip-margin  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
 | code | <code>string</code> | Yes | unified currency code |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.vipLevel | <code>string</code> | No | the vip level to fetch the borrow rate for, defaults to 'No VIP' |
 
 
 ```javascript
@@ -1767,7 +1760,7 @@ bybit.fetchGreeks (symbol, params?)
 fetches all option contracts greeks, financial metrics used to measure the factors that affect the price of an options contract
 
 **Kind**: instance method of [<code>bybit</code>](#bybit)  
-**Returns**: <code>object</code> - a [greeks structure](https://docs.ccxt.com/?id=greeks-structure)
+**Returns**: <code>object</code> - a dictionary of [greeks structures](https://docs.ccxt.com/?id=greeks-structure) indexed by market symbol
 
 **See**: https://bybit-exchange.github.io/docs/api-explorer/v5/market/tickers  
 
@@ -1913,7 +1906,7 @@ fetches historical positions
 | symbols | <code>Array&lt;string&gt;</code> | Yes | a list of unified market symbols |
 | since | <code>int</code> | No | timestamp in ms of the earliest position to fetch, params["until"] - since <= 7 days |
 | limit | <code>int</code> | No | the maximum amount of records to fetch, default=50, max=100 |
-| params | <code>object</code> | Yes | extra parameters specific to the exchange api endpoint |
+| params | <code>object</code> | Yes | extra parameters specific to the exchange API endpoint |
 | params.until | <code>int</code> | No | timestamp in ms of the latest position to fetch, params["until"] - since <= 7 days |
 | params.subType | <code>string</code> | No | 'linear' or 'inverse' |
 
@@ -2134,7 +2127,7 @@ create a trade order
 | params.isLeverage | <code>boolean</code> | No | *unified spot only* false then spot trading true then margin trading |
 | params.tpslMode | <code>string</code> | No | *contract only* 'full' or 'partial' |
 | params.mmp | <code>string</code> | No | *option only* market maker protection |
-| params.triggerDirection | <code>string</code> | No | *contract only* the direction for trigger orders, 'above' or 'below' |
+| params.triggerDirection | <code>string</code> | No | *contract only* the direction for trigger orders, 'ascending' or 'descending' |
 | params.triggerPrice | <code>float</code> | No | The price at which a trigger order is triggered at |
 | params.stopLossPrice | <code>float</code> | No | The price at which a stop loss order is triggered at |
 | params.takeProfitPrice | <code>float</code> | No | The price at which a take profit order is triggered at |
@@ -2340,6 +2333,27 @@ bybit.watchBidsAsks (symbols, params?)
 ```
 
 
+<a name="unWatchBidsAsks" id="unwatchbidsasks"></a>
+
+### unWatchBidsAsks{docsify-ignore}
+unWatches best bid & ask for symbols
+
+**Kind**: instance method of [<code>bybit</code>](#bybit)  
+**Returns**: <code>object</code> - a [ticker structure](https://docs.ccxt.com/?id=ticker-structure)
+
+**See**: https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| symbols | <code>Array&lt;string&gt;</code> | Yes | unified symbol of the market to fetch the ticker for |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+bybit.unWatchBidsAsks (symbols, params?)
+```
+
+
 <a name="watchOHLCV" id="watchohlcv"></a>
 
 ### watchOHLCV{docsify-ignore}
@@ -2452,7 +2466,7 @@ bybit.unWatchOHLCV (symbol, timeframe, params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>bybit</code>](#bybit)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook  
 
@@ -2474,7 +2488,7 @@ bybit.watchOrderBook (symbol, limit?, params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>bybit</code>](#bybit)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook  
 
@@ -2496,7 +2510,7 @@ bybit.watchOrderBookForSymbols (symbols, limit?, params?)
 unsubscribe from the orderbook channel
 
 **Kind**: instance method of [<code>bybit</code>](#bybit)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook  
 
@@ -2518,7 +2532,7 @@ bybit.unWatchOrderBookForSymbols (symbols, params?)
 unsubscribe from the orderbook channel
 
 **Kind**: instance method of [<code>bybit</code>](#bybit)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook  
 

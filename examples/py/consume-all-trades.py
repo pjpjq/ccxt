@@ -1,5 +1,8 @@
 import ccxt.pro
-from asyncio import run
+from importlib import import_module
+from importlib.util import find_spec
+
+run = import_module(next(filter(find_spec, ('uvloop', 'winloop', 'asyncio')))).run
 
 
 async def consume_all_trades(exchange, symbol):
@@ -17,6 +20,6 @@ async def consume_all_trades(exchange, symbol):
     await exchange.close()
 
 
-exchange = ccxt.pro.bitmex()
-symbol = 'BTC/USD'
+exchange = ccxt.pro.binance()
+symbol = 'BTC/USDT'
 run(consume_all_trades(exchange, symbol))

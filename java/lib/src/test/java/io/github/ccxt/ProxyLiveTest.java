@@ -28,10 +28,10 @@ public class ProxyLiveTest {
         test("fetchTicker via httpProxy", () -> {
             Map<String, Object> config = new HashMap<>();
             config.put("httpProxy", proxyUrl);
-            Exchange ex = Exchange.dynamicallyCreateInstance("binance", config);
-            ex.loadMarkets().get(30, TimeUnit.SECONDS);
+            BaseExchange ex = Exchange.dynamicallyCreateInstance("binance", config);
+            ex.loadMarkets(false, new java.util.HashMap<String, Object>()).get(30, TimeUnit.SECONDS);
             @SuppressWarnings("unchecked")
-            Map<String, Object> ticker = (Map<String, Object>) ((java.util.concurrent.CompletableFuture<Object>) Helpers.callDynamically(ex, "fetchTicker", new Object[]{"BTC/USDT"})).get(15, TimeUnit.SECONDS);
+            Map<String, Object> ticker = (Map<String, Object>) ((java.util.concurrent.CompletableFuture<Object>) TestReflect.callDynamically(ex, "fetchTicker", new Object[]{"BTC/USDT"})).get(15, TimeUnit.SECONDS);
             assert ticker.get("symbol").equals("BTC/USDT") : "symbol mismatch";
             assert ticker.get("last") != null : "last price is null";
             return "symbol=" + ticker.get("symbol") + " last=" + ticker.get("last");
@@ -41,10 +41,10 @@ public class ProxyLiveTest {
         test("fetchOrderBook via httpProxy", () -> {
             Map<String, Object> config = new HashMap<>();
             config.put("httpProxy", proxyUrl);
-            Exchange ex = Exchange.dynamicallyCreateInstance("binance", config);
-            ex.loadMarkets().get(30, TimeUnit.SECONDS);
+            BaseExchange ex = Exchange.dynamicallyCreateInstance("binance", config);
+            ex.loadMarkets(false, new java.util.HashMap<String, Object>()).get(30, TimeUnit.SECONDS);
             @SuppressWarnings("unchecked")
-            Map<String, Object> ob = (Map<String, Object>) ((java.util.concurrent.CompletableFuture<Object>) Helpers.callDynamically(ex, "fetchOrderBook", new Object[]{"ETH/USDT"})).get(15, TimeUnit.SECONDS);
+            Map<String, Object> ob = (Map<String, Object>) ((java.util.concurrent.CompletableFuture<Object>) TestReflect.callDynamically(ex, "fetchOrderBook", new Object[]{"ETH/USDT"})).get(15, TimeUnit.SECONDS);
             List<?> asks = (List<?>) ob.get("asks");
             List<?> bids = (List<?>) ob.get("bids");
             assert asks != null && !asks.isEmpty() : "no asks";
@@ -56,10 +56,10 @@ public class ProxyLiveTest {
         test("fetchTrades via httpProxy", () -> {
             Map<String, Object> config = new HashMap<>();
             config.put("httpProxy", proxyUrl);
-            Exchange ex = Exchange.dynamicallyCreateInstance("binance", config);
-            ex.loadMarkets().get(30, TimeUnit.SECONDS);
+            BaseExchange ex = Exchange.dynamicallyCreateInstance("binance", config);
+            ex.loadMarkets(false, new java.util.HashMap<String, Object>()).get(30, TimeUnit.SECONDS);
             @SuppressWarnings("unchecked")
-            List<?> trades = (List<?>) ((java.util.concurrent.CompletableFuture<Object>) Helpers.callDynamically(ex, "fetchTrades", new Object[]{"BTC/USDT"})).get(15, TimeUnit.SECONDS);
+            List<?> trades = (List<?>) ((java.util.concurrent.CompletableFuture<Object>) TestReflect.callDynamically(ex, "fetchTrades", new Object[]{"BTC/USDT"})).get(15, TimeUnit.SECONDS);
             assert trades != null && !trades.isEmpty() : "no trades";
             return "trades=" + trades.size();
         });
@@ -68,10 +68,10 @@ public class ProxyLiveTest {
         test("fetchTicker via httpsProxy", () -> {
             Map<String, Object> config = new HashMap<>();
             config.put("httpsProxy", proxyUrl);
-            Exchange ex = Exchange.dynamicallyCreateInstance("binance", config);
-            ex.loadMarkets().get(30, TimeUnit.SECONDS);
+            BaseExchange ex = Exchange.dynamicallyCreateInstance("binance", config);
+            ex.loadMarkets(false, new java.util.HashMap<String, Object>()).get(30, TimeUnit.SECONDS);
             @SuppressWarnings("unchecked")
-            Map<String, Object> ticker = (Map<String, Object>) ((java.util.concurrent.CompletableFuture<Object>) Helpers.callDynamically(ex, "fetchTicker", new Object[]{"BTC/USDT"})).get(15, TimeUnit.SECONDS);
+            Map<String, Object> ticker = (Map<String, Object>) ((java.util.concurrent.CompletableFuture<Object>) TestReflect.callDynamically(ex, "fetchTicker", new Object[]{"BTC/USDT"})).get(15, TimeUnit.SECONDS);
             assert ticker.get("last") != null : "last price is null";
             return "last=" + ticker.get("last");
         });

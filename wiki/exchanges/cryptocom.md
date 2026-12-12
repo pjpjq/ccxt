@@ -37,7 +37,7 @@
 * [fetchFundingRateHistory](#fetchfundingratehistory)
 * [fetchPosition](#fetchposition)
 * [fetchPositions](#fetchpositions)
-* [closePositions](#closepositions)
+* [closePosition](#closeposition)
 * [fetchTradingFee](#fetchtradingfee)
 * [fetchTradingFees](#fetchtradingfees)
 * [watchOrderBook](#watchorderbook)
@@ -232,7 +232,7 @@ cryptocom.fetchOHLCV (symbol, timeframe, since?, limit?, params?)
 fetches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>cryptocom</code>](#cryptocom)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://exchange-docs.crypto.com/exchange/v1/rest-ws/index.html#public-get-book  
 
@@ -384,12 +384,12 @@ cancel all open orders
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
-| symbol | <code>string</code> | Yes | unified market symbol of the orders to cancel |
+| symbol | <code>string</code> | No | unified market symbol of the orders to cancel |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 
 
 ```javascript
-cryptocom.cancelAllOrders (symbol, params?)
+cryptocom.cancelAllOrders (symbol?, params?)
 ```
 
 
@@ -521,12 +521,12 @@ make a withdrawal
 | code | <code>string</code> | Yes | unified currency code |
 | amount | <code>float</code> | Yes | the amount to withdraw |
 | address | <code>string</code> | Yes | the address to withdraw to |
-| tag | <code>string</code> | Yes |  |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.tag | <code>string</code> | No | memo / destination tag, required for currencies in options['withdrawTagRequiredCurrencies'] |
 
 
 ```javascript
-cryptocom.withdraw (code, amount, address, tag, params?)
+cryptocom.withdraw (code, amount, address, params?)
 ```
 
 
@@ -797,9 +797,9 @@ cryptocom.fetchPositions (symbols, params?)
 ```
 
 
-<a name="closePositions" id="closepositions"></a>
+<a name="closePosition" id="closeposition"></a>
 
-### closePositions{docsify-ignore}
+### closePosition{docsify-ignore}
 closes open positions for a market
 
 **Kind**: instance method of [<code>cryptocom</code>](#cryptocom)  
@@ -811,13 +811,13 @@ closes open positions for a market
 | --- | --- | --- | --- |
 | symbol | <code>string</code> | Yes | Unified CCXT market symbol |
 | side | <code>string</code> | No | not used by cryptocom.closePositions |
-| params | <code>object</code> | No | extra parameters specific to the okx api endpoint EXCHANGE SPECIFIC PARAMETERS |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint EXCHANGE SPECIFIC PARAMETERS |
 | params.type | <code>string</code> | No | LIMIT or MARKET |
 | params.price | <code>number</code> | No | for limit orders only |
 
 
 ```javascript
-cryptocom.closePositions (symbol, side?, params?)
+cryptocom.closePosition (symbol, side?, params?)
 ```
 
 
@@ -868,7 +868,7 @@ cryptocom.fetchTradingFees (params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>cryptocom</code>](#cryptocom)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://exchange-docs.crypto.com/exchange/v1/rest-ws/index.html#book-instrument_name  
 
@@ -892,7 +892,7 @@ cryptocom.watchOrderBook (symbol, limit?, params?)
 unWatches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>cryptocom</code>](#cryptocom)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://exchange-docs.crypto.com/exchange/v1/rest-ws/index.html#book-instrument_name  
 
@@ -915,7 +915,7 @@ cryptocom.unWatchOrderBook (symbol, params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>cryptocom</code>](#cryptocom)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://exchange-docs.crypto.com/exchange/v1/rest-ws/index.html#book-instrument_name  
 
@@ -939,7 +939,7 @@ cryptocom.watchOrderBookForSymbols (symbols, limit?, params?)
 unWatches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>cryptocom</code>](#cryptocom)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://exchange-docs.crypto.com/exchange/v1/rest-ws/index.html#book-instrument_name  
 

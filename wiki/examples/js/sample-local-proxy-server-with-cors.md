@@ -1,4 +1,5 @@
 ```javascript
+// @NO_AUTO_TRANSPILE
 // @ts-nocheck
 // JavaScript sample Proxy with CORS support
 // Save this in a file like cors.js and run with:
@@ -8,7 +9,7 @@ import cors from 'cors-anywhere'; // npm install cors-anywhere
 const port = (process.argv.length > 2) ? parseInt(process.argv[2]) : 8080; // if not provided from cli, default to 8080
 cors.createServer({
 // you can set origin, if needed by exchange
-// setHeaders: { 'origin': 'https://www.bitmex.com' }
+// setHeaders: { 'origin': 'https://www.example.com' }
 }).listen(port, 'localhost');
 console.log('Running CORS Anywhere on localhost:' + port);
 

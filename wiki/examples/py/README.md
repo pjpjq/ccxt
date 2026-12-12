@@ -33,8 +33,6 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 
 - [Async Balance Coinbasepro](./examples/py/async-balance-coinbasepro.md)
 
-- [Async Balance Gdax](./examples/py/async-balance-gdax.md)
-
 - [Async Balance](./examples/py/async-balance.md)
 
 - [Async Balances](./examples/py/async-balances.md)
@@ -89,8 +87,6 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 
 - [Async Bitstamp Create Order Cancel Order](./examples/py/async-bitstamp-create-order-cancel-order.md)
 
-- [Async Bittrex Orderbook](./examples/py/async-bittrex-orderbook.md)
-
 - [Async Bybit Transfer](./examples/py/async-bybit-transfer.md)
 
 - [Async Fetch Balance](./examples/py/async-fetch-balance.md)
@@ -106,8 +102,6 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 - [Async Fetch Ticker](./examples/py/async-fetch-ticker.md)
 
 - [Async Gather Concurrency](./examples/py/async-gather-concurrency.md)
-
-- [Async Gdax Fetch Order Book Continuously](./examples/py/async-gdax-fetch-order-book-continuously.md)
 
 - [Async Generator Basic](./examples/py/async-generator-basic.md)
 
@@ -143,10 +137,6 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 
 - [Async Rtt](./examples/py/async-rtt.md)
 
-- [Async Theocean Orderbook](./examples/py/async-theocean-orderbook.md)
-
-- [Async Theocean Tickers](./examples/py/async-theocean-tickers.md)
-
 - [Async Ticker](./examples/py/async-ticker.md)
 
 - [Async Tickers From Many Exchanges At Once](./examples/py/async-tickers-from-many-exchanges-at-once.md)
@@ -158,8 +148,6 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 - [Async](./examples/py/async.md)
 
 - [Balance Coinbasepro](./examples/py/balance-coinbasepro.md)
-
-- [Balance Gdax](./examples/py/balance-gdax.md)
 
 - [Balance Kraken](./examples/py/balance-kraken.md)
 
@@ -259,23 +247,13 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 
 - [Bitget Perpetual Futures Swaps](./examples/py/bitget-perpetual-futures-swaps.md)
 
-- [Bitmex Cancel Orders](./examples/py/bitmex-cancel-orders.md)
-
-- [Bitmex Create Order](./examples/py/bitmex-create-order.md)
-
-- [Bitmex Fetch Ohlcv With Extra Params](./examples/py/bitmex-fetch-ohlcv-with-extra-params.md)
-
-- [Bitmex Ohlcv Convert 5m To 15m](./examples/py/bitmex-ohlcv-convert-5m-to-15m.md)
-
-- [Bitmex Order Value](./examples/py/bitmex-order-value.md)
-
-- [Bitmex Watch Ohlcv](./examples/py/bitmex_watch_ohlcv.md)
-
-- [Bitmex Watch Ticker And Ohlcv](./examples/py/bitmex_watch_ticker_and_ohlcv.md)
-
 - [Bittrex Fetch Closed Orders History](./examples/py/bittrex-fetch-closed-orders-history.md)
 
+- [Bitvavo Un Watch Order Book For Symbols](./examples/py/bitvavo-un-watch-order-book-for-symbols.md)
+
 - [Bitvavo Watch Order Book](./examples/py/bitvavo-watch-order-book.md)
+
+- [📂 Bots](https://github.com/ccxt/ccxt/tree/master/./examples/py/bots)
 
 - [Build Ohlcv Bars](./examples/py/build-ohlcv-bars.md)
 
@@ -309,11 +287,15 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 
 - [Coinbase Watch All Trades](./examples/py/coinbase-watch-all-trades.md)
 
+- [Coinbase Watch Ohlcv](./examples/py/coinbase-watch-ohlcv.md)
+
+- [Coinbase Watch Order Book](./examples/py/coinbase-watch-order-book.md)
+
+- [Coinbase Watch Ticker](./examples/py/coinbase-watch-ticker.md)
+
 - [Coinbase Watch Trades](./examples/py/coinbase-watch-trades.md)
 
-- [Coinbasepro Fetch My Trades Pagination](./examples/py/coinbasepro-fetch-my-trades-pagination.md)
-
-- [Coinex Futures](./examples/py/coinex-futures.md)
+- [Coinbaseexchange Fetch My Trades Pagination](./examples/py/coinbaseexchange-fetch-my-trades-pagination.md)
 
 - [Coinone Fetch Tickers](./examples/py/coinone-fetch-tickers.md)
 
@@ -347,6 +329,8 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 
 - [Fetch Balance Asset Valuation](./examples/py/fetch-balance-asset-valuation.md)
 
+- [Fetch Balance Snapshot Watch Balance Updates](./examples/py/fetch-balance-snapshot-watch-balance-updates.md)
+
 - [Fetch Bitfinex Ohlcv History](./examples/py/fetch-bitfinex-ohlcv-history.md)
 
 - [Fetch Coinbasepro Ohlcv Sequentially](./examples/py/fetch-coinbasepro-ohlcv-sequentially.md)
@@ -354,8 +338,6 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 - [Fetch Create Deposit Address](./examples/py/fetch-create-deposit-address.md)
 
 - [Fetch First Ohlcv Timestamp](./examples/py/fetch-first-ohlcv-timestamp.md)
-
-- [Fetch Gdax Ohlcv Sequentially](./examples/py/fetch-gdax-ohlcv-sequentially.md)
 
 - [Fetch Ohlcv Cex](./examples/py/fetch-ohlcv-cex.md)
 
@@ -383,33 +365,41 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 
 - [Fetch Longer Ohlcv Through Multiple Calls And Save To Csv](./examples/py/fetch_longer_ohlcv_through_multiple_calls_and_save_to_csv.md)
 
-- [Gateio Fetch Ohlcv Pagination](./examples/py/gateio-fetch-ohlcv-pagination.md)
+- [Gate Fetch Ohlcv Pagination](./examples/py/gate-fetch-ohlcv-pagination.md)
 
-- [Gateio Futures](./examples/py/gateio-futures.md)
+- [Gate Futures](./examples/py/gate-futures.md)
 
-- [Gateio Open Close Contract](./examples/py/gateio-open-close-contract.md)
+- [Gate Open Close Contract](./examples/py/gate-open-close-contract.md)
 
-- [Gateio Swaps](./examples/py/gateio-swaps.md)
+- [Gate Swaps](./examples/py/gate-swaps.md)
 
-- [Gateio Watch Balance](./examples/py/gateio-watch-balance.md)
+- [Gate Watch Balance](./examples/py/gate-watch-balance.md)
 
-- [Gateio Watch Trades](./examples/py/gateio-watch-trades.md)
-
-- [Gdax Fetch My Trades Pagination](./examples/py/gdax-fetch-my-trades-pagination.md)
+- [Gate Watch Trades](./examples/py/gate-watch-trades.md)
 
 - [Hitbtc Withdraw](./examples/py/hitbtc-withdraw.md)
 
-- [Huobi Futures](./examples/py/huobi-futures.md)
+- [Htx Futures](./examples/py/htx-futures.md)
 
-- [Huobi Open Close Contract](./examples/py/huobi-open-close-contract.md)
+- [Htx Open Close Contract](./examples/py/htx-open-close-contract.md)
 
-- [Huobi Open Close Position Bbo](./examples/py/huobi-open-close-position-bbo.md)
+- [Htx Open Close Position Bbo](./examples/py/htx-open-close-position-bbo.md)
 
-- [Huobi Spot](./examples/py/huobi-spot.md)
+- [Htx Spot](./examples/py/htx-spot.md)
 
-- [Huobi Swaps](./examples/py/huobi-swaps.md)
+- [Htx Swaps](./examples/py/htx-swaps.md)
 
 - [Hyperliquid Load Hip3 Dexes](./examples/py/hyperliquid-load-hip3-dexes.md)
+
+- [Hyperliquid Priority Fees](./examples/py/hyperliquid-priority-fees.md)
+
+- [Hyperliquid Trailing Order](./examples/py/hyperliquid-trailing-order.md)
+
+- [Ibkr Trade Bonds](./examples/py/ibkr-trade-bonds.md)
+
+- [Ibkr Trade Crypto](./examples/py/ibkr-trade-crypto.md)
+
+- [Ibkr Trade Stocks](./examples/py/ibkr-trade-stocks.md)
 
 - [Instantiate All At Once](./examples/py/instantiate-all-at-once.md)
 
@@ -463,6 +453,8 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 
 - [Measure Latency](./examples/py/measure-latency.md)
 
+- [Memleak Test](./examples/py/memleak-test.md)
+
 - [Minimal 2 Lines](./examples/py/minimal-2-lines.md)
 
 - [Multiple Exchanges Watch Orderbook Continuously](./examples/py/multiple-exchanges-watch-orderbook-continuously.md)
@@ -471,13 +463,11 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 
 - [Normalize Sparse Candle Timestamps](./examples/py/normalize-sparse-candle-timestamps.md)
 
-- [Okex Create Swap Order](./examples/py/okex-create-swap-order.md)
-
-- [Okex Watch Margin Balance With Params](./examples/py/okex-watch-margin-balance-with-params.md)
-
-- [Okex Watch Margin Balance](./examples/py/okex-watch-margin-balance.md)
+- [Ohlcv Convert 5m To 15m](./examples/py/ohlcv-convert-5m-to-15m.md)
 
 - [Okx Bbo Tbt](./examples/py/okx-bbo-tbt.md)
+
+- [Okx Create Swap Order](./examples/py/okx-create-swap-order.md)
 
 - [Okx Fetch All My Trades](./examples/py/okx-fetch-all-my-trades.md)
 
@@ -487,6 +477,10 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 
 - [Okx Transfer](./examples/py/okx-transfer.md)
 
+- [Okx Watch Margin Balance With Params](./examples/py/okx-watch-margin-balance-with-params.md)
+
+- [Okx Watch Margin Balance](./examples/py/okx-watch-margin-balance.md)
+
 - [On Connected User Hook](./examples/py/on-connected-user-hook.md)
 
 - [One Exchange Different Streams](./examples/py/one-exchange-different-streams.md)
@@ -494,6 +488,8 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 - [One Exchange Many Streams](./examples/py/one-exchange-many-streams.md)
 
 - [Order Book Extra Level Depth Param](./examples/py/order-book-extra-level-depth-param.md)
+
+- [Order Router](./examples/py/order-router.md)
 
 - [Phemex Cancel All Orders](./examples/py/phemex-cancel-all-orders.md)
 
@@ -523,9 +519,7 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 
 - [Poloniex Fetch Trades With Pagination To Csv](./examples/py/poloniex-fetch-trades-with-pagination-to-csv.md)
 
-- [Poloniex Python2 Memleak Test](./examples/py/poloniex-python2-memleak-test.md)
-
-- [Poloniex Python3 Memleak Test](./examples/py/poloniex-python3-memleak-test.md)
+- [📂 Prediction](https://github.com/ccxt/ccxt/tree/master/./examples/py/prediction)
 
 - [Proxy Usage](./examples/py/proxy-usage.md)
 
@@ -537,19 +531,15 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 
 - [Set Markets From Exchange](./examples/py/set_markets_from_exchange.md)
 
-- [Sign In](./examples/py/sign-in.md)
-
 - [Sort Swap Markets By Hourly Price Change](./examples/py/sort-swap-markets-by-hourly-price-change.md)
 
 - [Source Ip Address](./examples/py/source-ip-address.md)
 
-- [Spot Vs Future Arbitrage Bitmart](./examples/py/spot-vs-future-arbitrage-bitmart.md)
+- [Spot Vs Future Arbitrage](./examples/py/spot-vs-future-arbitrage.md)
 
 - [Symbols](./examples/py/symbols.md)
 
 - [Test Server](./examples/py/test-server.md)
-
-- [Theocean](./examples/py/theocean.md)
 
 - [Tickers](./examples/py/tickers.md)
 
@@ -567,6 +557,8 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 
 - [Watch Many Exchanges Many Tickers](./examples/py/watch-many-exchanges-many-tickers.md)
 
+- [Watch Ticker And Ohlcv](./examples/py/watch-ticker-and-ohlcv.md)
+
 - [Watch Ticker To Csv](./examples/py/watch-ticker-to-csv.md)
 
 - [Watch Tickers](./examples/py/watch-tickers.md)
@@ -578,8 +570,6 @@ Example files starting with `async-` require Python 3.6 with `async`/`await` and
 - [WatchPositionsForSymbols](./examples/py/watchPositionsForSymbols.md)
 
 - [WatchTradesForSymbols](./examples/py/watchTradesForSymbols.md)
-
-- [Wazirx Create Cancel Orders](./examples/py/wazirx-create-cancel-orders.md)
 
 - [Withdraw From One Exchange To Another](./examples/py/withdraw-from-one-exchange-to-another.md)
 

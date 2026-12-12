@@ -710,9 +710,8 @@
                     "USDT",
                     5,
                     "0x1230000000000000000000000000000000000123",
-                    null,
                     {
-                        "network": "ARBONE",
+                        "network": "ARBITRUM",
                         "fee": 1.01
                     }
                 ],
@@ -1102,7 +1101,7 @@
                     "last": 108738.78,
                     "previousClose": null,
                     "change": -2274.38,
-                    "percentage": -204.9,
+                    "percentage": -2.049,
                     "average": 109875.97,
                     "baseVolume": 28.67876,
                     "quoteVolume": 3141023.1455103,
@@ -1174,7 +1173,7 @@
                     "last": 107121.3,
                     "previousClose": null,
                     "change": 1969.7,
-                    "percentage": 187.3,
+                    "percentage": 1.873,
                     "average": 106136.4,
                     "baseVolume": 8707.774,
                     "quoteVolume": 918896966.74,
@@ -1247,7 +1246,7 @@
                         "last": 107121.3,
                         "previousClose": null,
                         "change": 1969.7,
-                        "percentage": 187.3,
+                        "percentage": 1.873,
                         "average": 106136.4,
                         "baseVolume": 8707.774,
                         "quoteVolume": 918896966.74,
@@ -2535,7 +2534,7 @@
                 "description": "default",
                 "method": "fetchOrder",
                 "input": [
-                    1917641,
+                    "1917641",
                     "BTC/USDT:USDT"
                 ],
                 "httpResponse": {
@@ -2623,7 +2622,7 @@
                 "description": "default",
                 "method": "fetchOpenOrder",
                 "input": [
-                    1917641,
+                    "1917641",
                     "BTC/USDT:USDT"
                 ],
                 "httpResponse": {
@@ -3254,7 +3253,7 @@
                 "description": "spot",
                 "method": "cancelOrder",
                 "input": [
-                    417663664,
+                    "417663664",
                     "ETH/USDT"
                 ],
                 "httpResponse": {
@@ -3415,7 +3414,7 @@
                 "method": "cancelOrders",
                 "input": [
                     [
-                        17338441758
+                        "17338441758"
                     ],
                     "ETH/USDT:USDT"
                 ],
@@ -3727,21 +3726,22 @@
                         "unrealizedPnl": 2316.8342356,
                         "leverage": 10,
                         "liquidationPrice": 5930.78,
+                        "positionMargin": 13200.70726908,
                         "collateral": 15517.54150468,
-                        "notional": null,
+                        "notional": 133590.1342356,
                         "markPrice": 6679.50671178,
                         "entryPrice": 6563.665,
                         "timestamp": 1625474304765,
-                        "initialMargin": null,
+                        "initialMargin": 13359.01342356,
                         "initialMarginPercentage": 0.1,
-                        "maintenanceMargin": null,
-                        "maintenanceMarginPercentage": null,
-                        "marginRatio": 0,
+                        "maintenanceMargin": 543.00726908,
+                        "maintenanceMarginPercentage": 0.004064725828648024,
+                        "marginRatio": 0.0349,
                         "datetime": "2021-07-05T08:38:24.765Z",
                         "marginMode": "isolated",
                         "side": null,
                         "hedged": true,
-                        "percentage": null,
+                        "percentage": 17.34,
                         "stopLossPrice": null,
                         "takeProfitPrice": null
                     }

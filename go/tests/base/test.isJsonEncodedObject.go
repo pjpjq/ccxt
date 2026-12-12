@@ -20,10 +20,10 @@ func TestIsJsonEncodedObject() {
 	Assert(exchange.IsJsonEncodedObject("{"))
 	Assert(exchange.IsJsonEncodedObject("["))
 	// invalid
-	Assert(!ccxt.IsTrue(exchange.IsJsonEncodedObject("x")))
-	Assert(!ccxt.IsTrue(exchange.IsJsonEncodedObject("")))
-	Assert(!ccxt.IsTrue(exchange.IsJsonEncodedObject("}")))
-	Assert(!ccxt.IsTrue(exchange.IsJsonEncodedObject("]")))
-	Assert(!ccxt.IsTrue(exchange.IsJsonEncodedObject("null")))
-	Assert(!ccxt.IsTrue(exchange.IsJsonEncodedObject("undefined")))
+	Assert(!exchange.IsJsonEncodedObject("x"))
+	Assert(!exchange.IsJsonEncodedObject(""))
+	Assert(!exchange.IsJsonEncodedObject("}"))
+	Assert(!exchange.IsJsonEncodedObject("]"))
+	Assert(!exchange.IsJsonEncodedObject("null"))
+	Assert(!exchange.IsJsonEncodedObject("undefined"))
 }

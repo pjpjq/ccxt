@@ -20,6 +20,7 @@
 * [createMarketBuyOrderWithCost](#createmarketbuyorderwithcost)
 * [cancelOrder](#cancelorder)
 * [cancelOrders](#cancelorders)
+* [cancelOrdersForSymbols](#cancelordersforsymbols)
 * [fetchOpenOrders](#fetchopenorders)
 * [fetchOrders](#fetchorders)
 * [fetchOrder](#fetchorder)
@@ -56,6 +57,7 @@ fetches all available currencies on an exchange
 **Kind**: instance method of [<code>digifinex</code>](#digifinex)  
 **Returns**: <code>object</code> - an associative dictionary of currencies
 
+**See**: https://docs.digifinex.com/en-ww/spot/v3/rest.html#get-currency-deposit-and-withdrawal-information  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -74,6 +76,13 @@ retrieves data on all markets for digifinex
 
 **Kind**: instance method of [<code>digifinex</code>](#digifinex)  
 **Returns**: <code>Array&lt;object&gt;</code> - an array of objects representing market data
+
+**See**
+
+- https://docs.digifinex.com/en-ww/spot/v3/rest.html#all-the-market-description
+- https://docs.digifinex.com/en-ww/spot/v3/rest.html#spot-trading-pair-symbol
+- https://docs.digifinex.com/en-ww/spot/v3/rest.html#margin-trading-pair-symbol
+- https://docs.digifinex.com/en-ww/swap/v2/rest.html#instruments
 
 
 | Param | Type | Required | Description |
@@ -117,7 +126,7 @@ digifinex.fetchBalance (params?)
 fetches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>digifinex</code>](#digifinex)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**
 
@@ -195,6 +204,7 @@ fetches the current integer timestamp in milliseconds from the exchange server
 **Kind**: instance method of [<code>digifinex</code>](#digifinex)  
 **Returns**: <code>int</code> - the current integer timestamp in milliseconds from the exchange server
 
+**See**: https://docs.digifinex.com/en-ww/spot/v3/rest.html#server-timestamp  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -214,6 +224,7 @@ the latest known information on the availability of the exchange API
 **Kind**: instance method of [<code>digifinex</code>](#digifinex)  
 **Returns**: <code>object</code> - a [status structure](https://docs.ccxt.com/?id=exchange-status-structure)
 
+**See**: https://docs.digifinex.com/en-ww/spot/v3/rest.html#server-ping  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -379,7 +390,7 @@ cancels an open order
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
 | id | <code>string</code> | Yes | order id |
-| symbol | <code>string</code> | Yes | not used by digifinex cancelOrder () |
+| symbol | <code>string</code> | Yes | not used by cancelOrder () |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 
 
@@ -396,16 +407,48 @@ cancel multiple orders
 **Kind**: instance method of [<code>digifinex</code>](#digifinex)  
 **Returns**: <code>object</code> - an list of [order structures](https://docs.ccxt.com/?id=order-structure)
 
+**See**
+
+- https://docs.digifinex.com/en-ww/spot/v3/rest.html#cancel-order
+- https://docs.digifinex.com/en-ww/swap/v2/rest.html#batchcancel
+
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
 | ids | <code>Array&lt;string&gt;</code> | Yes | order ids |
-| symbol | <code>string</code> | Yes | not used by digifinex cancelOrders () |
-| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| symbol | <code>string</code> | No | unified market symbol, required for swap markets |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint, not forwarded for swap markets (the request body is an array) |
+| params.type | <code>string</code> | No | 'spot', 'margin' or 'swap', defaults to the type of the symbol's market or options.defaultType |
 
 
 ```javascript
-digifinex.cancelOrders (ids, symbol, params?)
+digifinex.cancelOrders (ids, symbol?, params?)
+```
+
+
+<a name="cancelOrdersForSymbols" id="cancelordersforsymbols"></a>
+
+### cancelOrdersForSymbols{docsify-ignore}
+cancel multiple orders for multiple symbols
+
+**Kind**: instance method of [<code>digifinex</code>](#digifinex)  
+**Returns**: <code>Array&lt;object&gt;</code> - a list of [order structures](https://docs.ccxt.com/?id=order-structure)
+
+**See**
+
+- https://docs.digifinex.com/en-ww/spot/v3/rest.html#cancel-order
+- https://docs.digifinex.com/en-ww/swap/v2/rest.html#batchcancel
+
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| orders | <code>Array&lt;CancellationRequest&gt;</code> | Yes | each order should contain the parameters required by cancelOrder namely id and symbol, all orders must be of the same market type (spot or swap), example [{"id": "a", "symbol": "BTC/USDT"}, {"id": "b", "symbol": "ETH/USDT"}] |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint, not forwarded for swap markets (the request body is an array) |
+| params.type | <code>string</code> | No | 'spot' or 'margin' for spot markets, defaults to 'spot' |
+
+
+```javascript
+digifinex.cancelOrdersForSymbols (orders, params?)
 ```
 
 
@@ -551,6 +594,7 @@ fetch the deposit address for a currency associated with this account
 **Kind**: instance method of [<code>digifinex</code>](#digifinex)  
 **Returns**: <code>object</code> - an [address structure](https://docs.ccxt.com/?id=address-structure)
 
+**See**: https://docs.digifinex.com/en-ww/spot/v3/rest.html#deposit-address-inquiry  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -571,6 +615,7 @@ fetch all deposits made to an account
 **Kind**: instance method of [<code>digifinex</code>](#digifinex)  
 **Returns**: <code>Array&lt;object&gt;</code> - a list of [transaction structures](https://docs.ccxt.com/?id=transaction-structure)
 
+**See**: https://docs.digifinex.com/en-ww/spot/v3/rest.html#deposit-history  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -593,6 +638,7 @@ fetch all withdrawals made from an account
 **Kind**: instance method of [<code>digifinex</code>](#digifinex)  
 **Returns**: <code>Array&lt;object&gt;</code> - a list of [transaction structures](https://docs.ccxt.com/?id=transaction-structure)
 
+**See**: https://docs.digifinex.com/en-ww/spot/v3/rest.html#withdrawal-history  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -649,12 +695,12 @@ make a withdrawal
 | code | <code>string</code> | Yes | unified currency code |
 | amount | <code>float</code> | Yes | the amount to withdraw |
 | address | <code>string</code> | Yes | the address to withdraw to |
-| tag | <code>string</code> | Yes |  |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.tag | <code>string</code> | No | memo / destination tag, required for currencies in options['withdrawTagRequiredCurrencies'] |
 
 
 ```javascript
-digifinex.withdraw (code, amount, address, tag, params?)
+digifinex.withdraw (code, amount, address, params?)
 ```
 
 
@@ -749,6 +795,7 @@ fetches historical funding rate prices
 **Kind**: instance method of [<code>digifinex</code>](#digifinex)  
 **Returns**: <code>Array&lt;object&gt;</code> - a list of [funding rate structures](https://docs.ccxt.com/?id=funding-rate-history-structure)
 
+**See**: https://docs.digifinex.com/en-ww/swap/v2/rest.html#fundingratehistory  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |

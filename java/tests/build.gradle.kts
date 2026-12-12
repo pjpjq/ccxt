@@ -19,6 +19,8 @@ java {
 
 dependencies {
     implementation(project(":lib"))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     // Silence Netty's "No SLF4J providers were found" stderr noise so the JS
     // test harness doesn't mark every Java WS exchange as WARN (run-tests.js
     // flags any non-empty stderr as a warning).
@@ -31,4 +33,9 @@ tasks.test {
 
 application {
     mainClass.set("tests.Main")
+    // the transpiled test harness nests blocking join()s inside common-pool
+    // tasks (Promise.all over all fixture exchanges) — with the default
+    // core-count parallelism the pool starves and the run deadlocks, so give
+    // it enough workers to always make progress
+    applicationDefaultJvmArgs = listOf("-Djava.util.concurrent.ForkJoinPool.common.parallelism=64")
 }

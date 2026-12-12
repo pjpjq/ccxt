@@ -5,15 +5,18 @@
 
 import ccxt.async_support
 from ccxt.async_support.base.ws.cache import ArrayCache, ArrayCacheBySymbolById, ArrayCacheByTimestamp
-from ccxt.base.types import Any, Balances, Int, Order, OrderBook, Str, Ticker, Trade
+from ccxt.base.types import Balances, Int, Market, Num, Order, OrderBook, Str, Ticker, Trade
 from ccxt.async_support.base.ws.client import Client
-from typing import List
+from ccxt.base.errors import ExchangeError
+from ccxt.base.errors import AuthenticationError
 from ccxt.base.errors import NotSupported
+from ccxt.base.errors import NetworkError
+from ccxt.base.precise import Precise
 
 
 class bitrue(ccxt.async_support.bitrue):
 
-    def describe(self) -> Any:
+    def describe(self) -> dict:
         return self.deep_extend(super(bitrue, self).describe(), {
             'has': {
                 'ws': True,
@@ -25,6 +28,8 @@ class bitrue(ccxt.async_support.bitrue):
                 'watchOrders': True,
                 'watchOrderBook': True,
                 'watchOHLCV': True,
+                'unWatchTrades': True,
+                'unWatchOHLCV': True,
             },
             'urls': {
                 'api': {
@@ -41,13 +46,13 @@ class bitrue(ccxt.async_support.bitrue):
                     'v1': {
                         'private': {
                             'post': {
-                                'poseidon/api/v1/listenKey': 1,
+                                'poseidon/api/v1/listenKey': {'cost': 1},
                             },
                             'put': {
-                                'poseidon/api/v1/listenKey/{listenKey}': 1,
+                                'poseidon/api/v1/listenKey/{listenKey}': {'cost': 1},
                             },
                             'delete': {
-                                'poseidon/api/v1/listenKey/{listenKey}': 1,
+                                'poseidon/api/v1/listenKey/{listenKey}': {'cost': 1},
                             },
                         },
                     },
@@ -72,7 +77,7 @@ class bitrue(ccxt.async_support.bitrue):
             },
         })
 
-    async def watch_balance(self, params={}) -> Balances:
+    async def watch_balance(self, params: dict = {}) -> Balances:
         """
         watch balance and get the amount of funds available for trading or funds locked in orders
 
@@ -83,7 +88,7 @@ class bitrue(ccxt.async_support.bitrue):
         """
         url = await self.authenticate()
         messageHash = 'balance'
-        message: dict = {
+        message = {
             'event': 'sub',
             'params': {
                 'channel': 'user_balance_update',
@@ -92,7 +97,7 @@ class bitrue(ccxt.async_support.bitrue):
         request = self.deep_extend(message, params)
         return await self.watch(url, messageHash, request, messageHash)
 
-    def handle_balance(self, client: Client, message):
+    def handle_balance(self, client: Client, message: dict):
         #
         #     {
         #         "e": "BALANCE",
@@ -138,12 +143,12 @@ class bitrue(ccxt.async_support.bitrue):
         #      "u": 2285311
         #    }
         #
-        balances = self.safe_value(message, 'B', [])
+        balances = self.safe_list(message, 'B', [])
         self.parse_ws_balances(balances)
         messageHash = 'balance'
         client.resolve(self.balance, messageHash)
 
-    def parse_ws_balances(self, balances):
+    def parse_ws_balances(self, balances: list[object]):
         #
         #    [{
         #         "a": "btc",
@@ -162,7 +167,7 @@ class bitrue(ccxt.async_support.bitrue):
         #
         self.balance['info'] = balances
         for i in range(0, len(balances)):
-            balance = balances[i]
+            balance = self.safe_dict(balances, i)
             currencyId = self.safe_string(balance, 'a')
             code = self.safe_currency_code(currencyId)
             account = self.account()
@@ -177,10 +182,11 @@ class bitrue(ccxt.async_support.bitrue):
                     account['free'] = free
                 if updateUsed:
                     account['used'] = used
-                self.balance[code] = account
+                if code is not None:
+                    self.balance[code] = account
         self.balance = self.safe_balance(self.balance)
 
-    async def watch_orders(self, symbol: Str = None, since: Int = None, limit: Int = None, params={}) -> List[Order]:
+    async def watch_orders(self, symbol: Str = None, since: Int = None, limit: Int = None, params: dict = {}) -> list[Order]:
         """
         watches information on user orders
 
@@ -192,13 +198,15 @@ class bitrue(ccxt.async_support.bitrue):
         :param dict [params]: extra parameters specific to the exchange API endpoint
         :returns dict: A dictionary of `order structure <https://docs.ccxt.com/?id=order-structure>` indexed by market symbols
         """
-        await self.load_markets()
+        if self.markets is None:
+            await self.load_markets()
+        symbolResolved = None
         if symbol is not None:
             market = self.market(symbol)
-            symbol = market['symbol']
+            symbolResolved = self.safe_string(market, 'symbol')
         url = await self.authenticate()
         messageHash = 'orders'
-        message: dict = {
+        message = {
             'event': 'sub',
             'params': {
                 'channel': 'user_order_update',
@@ -206,11 +214,12 @@ class bitrue(ccxt.async_support.bitrue):
         }
         request = self.deep_extend(message, params)
         orders = await self.watch(url, messageHash, request, messageHash)
+        limitResolved = limit
         if self.newUpdates:
-            limit = orders.getLimit(symbol, limit)
-        return self.filter_by_symbol_since_limit(orders, symbol, since, limit, True)
+            limitResolved = orders.getLimit(symbolResolved, limit)
+        return self.filter_by_symbol_since_limit(orders, symbolResolved, since, limitResolved, True)
 
-    def handle_order(self, client: Client, message):
+    def handle_order(self, client: Client, message: dict):
         #
         #    {
         #        "e": "ORDER",
@@ -243,7 +252,7 @@ class bitrue(ccxt.async_support.bitrue):
         messageHash = 'orders'
         client.resolve(self.orders, messageHash)
 
-    def parse_ws_order(self, order, market=None):
+    def parse_ws_order(self, order: dict, market: Market = None) -> Order:
         #
         #    {
         #        "e": "ORDER",
@@ -273,7 +282,9 @@ class bitrue(ccxt.async_support.bitrue):
         sideId = self.safe_integer(order, 'S')
         # 1: buy
         # 2: sell
-        side = 'buy' if (sideId == 1) else 'sell'
+        side = 'sell'
+        if sideId == 1:
+            side = 'buy'
         statusId = self.safe_string(order, 'X')
         feeCurrencyId = self.safe_string(order, 'N')
         return self.safe_order({
@@ -302,27 +313,28 @@ class bitrue(ccxt.async_support.bitrue):
             },
         }, market)
 
-    async def watch_order_book(self, symbol: str, limit: Int = None, params={}) -> OrderBook:
-        await self.load_markets()
+    async def watch_order_book(self, symbol: str, limit: Int = None, params: dict = {}) -> OrderBook:
+        if self.markets is None:
+            await self.load_markets()
         market = self.market(symbol)
-        symbol = market['symbol']
         messageHash = 'orderbook:' + symbol
+        wsUrls = self.safe_dict(self.urls['api'], 'ws', {})
         url = None
         channel = None
         cbId = None
-        if market['swap']:
-            baseIdLower = self.safe_string_lower(market, 'baseId')
-            quoteIdLower = self.safe_string_lower(market, 'quoteId')
+        if self.safe_bool(market, 'swap', False):
+            baseIdLower = self.safe_string_lower(market, 'baseId', '')
+            quoteIdLower = self.safe_string_lower(market, 'quoteId', '')
             wsId = 'e_' + baseIdLower + quoteIdLower
             channel = 'market_' + wsId + '_depth_step0'
             cbId = wsId
-            url = self.urls['api']['ws']['futurePublic']
+            url = wsUrls['futurePublic']
         else:
-            marketIdLowercase = market['id'].lower()
+            marketIdLowercase = self.safe_string_lower(market, 'id', '')
             channel = 'market_' + marketIdLowercase + '_simple_depth_step0'
             cbId = marketIdLowercase
-            url = self.urls['api']['ws']['public']
-        message: dict = {
+            url = wsUrls['public']
+        message = {
             'event': 'sub',
             'params': {
                 'cb_id': cbId,
@@ -332,7 +344,7 @@ class bitrue(ccxt.async_support.bitrue):
         request = self.deep_extend(message, params)
         return await self.watch(url, messageHash, request, messageHash)
 
-    def handle_order_book(self, client: Client, message):
+    def handle_order_book(self, client: Client, message: dict):
         #
         #     {
         #         "channel": "market_ethbtc_simple_depth_step0",
@@ -371,62 +383,106 @@ class bitrue(ccxt.async_support.bitrue):
         isFutures = (channelKind == 'e')
         market = None
         if isFutures:
-            wsBaseQuote = self.safe_string_lower(parts, 2)
+            wsBaseQuote = self.safe_string_lower(parts, 2, '')
             market = self.find_swap_market_by_ws_base_quote(wsBaseQuote)
         else:
             marketId = self.safe_string_upper(parts, 1)
             market = self.safe_market(marketId)
-        symbol = market['symbol']
+        symbol = self.safe_string(market, 'symbol')
+        if symbol is None:
+            return
         timestamp = self.safe_integer(message, 'ts')
-        tick = self.safe_value(message, 'tick', {})
-        parseable = tick
-        if isFutures:
-            rawAsks = self.safe_list(tick, 'asks', [])
-            rawBuys = self.safe_list(tick, 'buys', [])
-            parseable = {
-                'asks': self.parse_contract_bids_asks(rawAsks, symbol),
-                'buys': self.parse_contract_bids_asks(rawBuys, symbol),
-            }
+        tick = self.safe_dict(message, 'tick', {})
         if not (symbol in self.orderbooks):
             self.orderbooks[symbol] = self.order_book()
         orderbook = self.orderbooks[symbol]
-        snapshot = self.parse_order_book(parseable, symbol, timestamp, 'buys', 'asks')
-        orderbook.reset(snapshot)
+        if isFutures:
+            rawAsks = self.safe_list(tick, 'asks', [])
+            rawBuys = self.safe_list(tick, 'buys', [])
+            orderbook.reset(self.parse_order_book({
+                'asks': self.parse_contract_bids_asks(rawAsks, symbol),
+                'buys': self.parse_contract_bids_asks(rawBuys, symbol),
+            }, symbol, timestamp, 'buys', 'asks'))
+        else:
+            orderbook.reset(self.parse_order_book(tick, symbol, timestamp, 'buys', 'asks'))
         messageHash = 'orderbook:' + symbol
         client.resolve(orderbook, messageHash)
 
     def find_swap_market_by_ws_base_quote(self, wsBaseQuote: str):
-        symbols = list(self.markets.keys())
+        # callers pass safeStringLower (parts, 2, ''), a plain string in every port
+        if self.markets is None:
+            return None
+        markets = self.markets
+        symbols = list(markets.keys())
         for i in range(0, len(symbols)):
-            candidate = self.markets[symbols[i]]
-            if not candidate['swap']:
+            symbolId = symbols[i]
+            candidate = self.safe_value(markets, symbolId)
+            if not self.safe_bool(candidate, 'swap', False):
                 continue
-            baseId = self.safe_string_lower(candidate, 'baseId', '')
-            quoteId = self.safe_string_lower(candidate, 'quoteId', '')
+            baseId = self.safe_string_lower(candidate, 'baseId')
+            quoteId = self.safe_string_lower(candidate, 'quoteId')
+            if baseId is None or quoteId is None:
+                raise ExchangeError(self.id + ' findSwapMarketByWsBaseQuote() market ' + symbolId + ' has no baseId or quoteId')
             if baseId + quoteId == wsBaseQuote:
-                return candidate
+                return self.market(symbolId)
         return None
 
-    def parse_contract_bids_asks(self, bidsAsks, symbol: str):
+    def parse_contract_bids_asks(self, bidsAsks: list[object], symbol: str) -> list:
         result = []
         for i in range(0, len(bidsAsks)):
-            level = bidsAsks[i]
+            level = self.safe_list(bidsAsks, i)
             price = self.safe_number(level, 0)
             rawAmount = self.safe_number(level, 1)
             amount = self.convert_from_raw_quantity(symbol, rawAmount)
             result.append([price, amount])
         return result
 
-    def convert_from_raw_quantity(self, symbol: str, rawQuantity):
+    def convert_from_raw_quantity(self, symbol: str, rawQuantity: Num) -> Num:
         if rawQuantity is None:
             return None
         market = self.market(symbol)
-        if not market['contract']:
+        if not self.safe_bool(market, 'contract', False):
             return rawQuantity
         contractSize = self.safe_number(market, 'contractSize', 1)
+        if contractSize is None:
+            return rawQuantity
         return rawQuantity * contractSize
 
-    async def watch_trades(self, symbol: str, since: Int = None, limit: Int = None, params={}) -> List[Trade]:
+    async def un_subscribe(self, subHash: str, channel: str, cbId: str, subscription: dict, params: dict = {}):
+        """
+ @ignore
+        sends an unsubscribe request and drops the subscription and its cache
+        :param str subHash: the messageHash the watch method subscribed with
+        :param str channel: the channel the watch method subscribed to
+        :param str cbId: the cb_id the watch method subscribed with
+        :param dict subscription: the cache to clean, see cleanCache
+        :param dict [params]: extra parameters specific to the exchange API endpoint
+        :returns boolean: True
+        """
+        url = self.urls['api']['ws']['futurePublic']
+        client = self.client(url)
+        if subHash in client.subscriptions:
+            request = {
+                'event': 'unsub',
+                'params': {
+                    'cb_id': cbId,
+                    'channel': channel,
+                },
+            }
+            try:
+                await client.send(self.deep_extend(request, params))
+            except Exception as e:
+                # the socket is not open (yet), so the queued subscribe has not gone out either -
+                # keep the subscription instead of letting that subscribe stream unwatched
+                raise NetworkError(self.id + ' could not unsubscribe ' + subHash + ', the websocket connection is not open')
+        # bitrue does not acknowledge an unsubscribe, it just stops streaming the channel,
+        # so the subscription is cleaned up as soon as the request is sent
+        self.clean_cache(subscription)
+        unsubHash = 'unsubscribe:' + subHash
+        self.clean_unsubscription(client, subHash, unsubHash)
+        return True
+
+    async def watch_trades(self, symbol: str, since: Int = None, limit: Int = None, params: dict = {}) -> list[Trade]:
         """
         watches public trades for a swap(futures) market
 
@@ -436,20 +492,22 @@ class bitrue(ccxt.async_support.bitrue):
         :param int [since]: timestamp in ms of the earliest trade to fetch
         :param int [limit]: the maximum amount of trades to fetch
         :param dict [params]: extra parameters specific to the exchange API endpoint
-        :returns dict[]: a list of `trade structures <https://docs.ccxt.com/#/?id=public-trades>`
+        :returns dict[]: a list of `trade structures <https://docs.ccxt.com/?id=public-trades>`
         """
-        await self.load_markets()
+        if self.markets is None:
+            await self.load_markets()
         market = self.market(symbol)
-        symbol = market['symbol']
-        if not market['swap']:
+        symbolValue = self.safe_string(market, 'symbol', '')
+        if not self.safe_bool(market, 'swap', False):
             raise NotSupported(self.id + ' watchTrades is only supported for swap markets')
-        baseIdLower = self.safe_string_lower(market, 'baseId')
-        quoteIdLower = self.safe_string_lower(market, 'quoteId')
+        baseIdLower = self.safe_string_lower(market, 'baseId', '')
+        quoteIdLower = self.safe_string_lower(market, 'quoteId', '')
         wsId = 'e_' + baseIdLower + quoteIdLower
         channel = 'market_' + wsId + '_trade_ticker'
-        messageHash = 'trades:' + symbol
-        url = self.urls['api']['ws']['futurePublic']
-        message: dict = {
+        messageHash = 'trades:' + symbolValue
+        wsUrls = self.safe_dict(self.urls['api'], 'ws', {})
+        url = wsUrls['futurePublic']
+        message = {
             'event': 'sub',
             'params': {
                 'cb_id': wsId,
@@ -458,11 +516,38 @@ class bitrue(ccxt.async_support.bitrue):
         }
         request = self.deep_extend(message, params)
         trades = await self.watch(url, messageHash, request, messageHash)
+        limitResolved = limit
         if self.newUpdates:
-            limit = trades.getLimit(symbol, limit)
-        return self.filter_by_since_limit(trades, since, limit, 'timestamp', True)
+            limitResolved = trades.getLimit(symbolValue, limit)
+        return self.filter_by_since_limit(trades, since, limitResolved, 'timestamp', True)
 
-    def handle_trades(self, client: Client, message):
+    async def un_watch_trades(self, symbol: str, params: dict = {}) -> object:
+        """
+        unWatches public trades for a swap(futures) market
+
+        https://www.bitrue.com/api_docs_includes_file/futures/index.html#websocket-market-data
+
+        :param str symbol: unified symbol of the market to unwatch trades for
+        :param dict [params]: extra parameters specific to the exchange API endpoint
+        :returns boolean: True once the unsubscribe request has been sent(bitrue does not acknowledge it)
+        """
+        if self.markets is None:
+            await self.load_markets()
+        market = self.market(symbol)
+        symbolValue = self.safe_string(market, 'symbol', '')
+        if market['swap'] is not True:
+            raise NotSupported(self.id + ' unWatchTrades is only supported for swap markets')
+        baseIdLower = self.safe_string_lower(market, 'baseId', '')
+        quoteIdLower = self.safe_string_lower(market, 'quoteId', '')
+        wsId = 'e_' + baseIdLower + quoteIdLower
+        channel = 'market_' + wsId + '_trade_ticker'
+        subscription = {
+            'topic': 'trades',
+            'symbols': [symbolValue],
+        }
+        return await self.un_subscribe('trades:' + symbolValue, channel, wsId, subscription, params)
+
+    def handle_trades(self, client: Client, message: dict):
         #
         #     {
         #         "event_rep": "",
@@ -485,12 +570,17 @@ class bitrue(ccxt.async_support.bitrue):
         #
         channel = self.safe_string(message, 'channel')
         parts = channel.split('_')
-        wsBaseQuote = self.safe_string_lower(parts, 2)
+        wsBaseQuote = self.safe_string_lower(parts, 2, '')
         market = self.find_swap_market_by_ws_base_quote(wsBaseQuote)
-        if market is None:
+        symbol = self.safe_string(market, 'symbol')
+        if symbol is None:
             return
-        symbol = market['symbol']
-        tick = self.safe_value(message, 'tick', {})
+        messageHash = 'trades:' + symbol
+        if not (messageHash in client.subscriptions):
+            # a late push for a channel that was unwatched - bitrue does not acknowledge
+            # an unsubscribe, so frames it sent before processing it can still arrive
+            return
+        tick = self.safe_dict(message, 'tick', {})
         data = self.safe_list(tick, 'data', [])
         appended = False
         stored = self.safe_value(self.trades, symbol)
@@ -503,11 +593,10 @@ class bitrue(ccxt.async_support.bitrue):
             stored.append(trade)
             appended = True
         if appended:
-            messageHash = 'trades:' + symbol
             client.resolve(stored, messageHash)
 
-    def parse_ws_trade(self, trade, market=None):
-        symbol = market['symbol']
+    def parse_ws_trade(self, trade: dict, market: Market = None) -> Trade:
+        symbol = self.safe_string(market, 'symbol', '')
         timestamp = self.safe_integer(trade, 'ts')
         sideLower = self.safe_string_lower(trade, 'side')
         priceString = self.safe_string(trade, 'price')
@@ -529,7 +618,7 @@ class bitrue(ccxt.async_support.bitrue):
             'fee': None,
         }, market)
 
-    async def watch_ohlcv(self, symbol: str, timeframe='1m', since: Int = None, limit: Int = None, params={}) -> List[list]:
+    async def watch_ohlcv(self, symbol: str, timeframe: str = '1m', since: Int = None, limit: Int = None, params: dict = {}) -> list[list]:
         """
         watches OHLCV candles for a swap(futures) market
 
@@ -540,24 +629,25 @@ class bitrue(ccxt.async_support.bitrue):
         :param int [since]: timestamp in ms of the earliest candle to fetch
         :param int [limit]: the maximum amount of candles to fetch
         :param dict [params]: extra parameters specific to the exchange API endpoint
-        :returns int[][]: A list of candles ordered, open, high, low, close, volume
+        :returns int[][]: A list of candles ordered as timestamp, open, high, low, close, volume
         """
-        await self.load_markets()
+        if self.markets is None:
+            await self.load_markets()
         market = self.market(symbol)
-        symbol = market['symbol']
-        if not market['swap']:
+        if not self.safe_bool(market, 'swap', False):
             raise NotSupported(self.id + ' watchOHLCV is only supported for swap markets')
         futuresTimeframes = self.safe_dict(self.options, 'futuresTimeframes', {})
         interval = self.safe_string(futuresTimeframes, timeframe)
         if interval is None:
             raise NotSupported(self.id + ' watchOHLCV does not support timeframe ' + timeframe)
-        baseIdLower = self.safe_string_lower(market, 'baseId')
-        quoteIdLower = self.safe_string_lower(market, 'quoteId')
+        baseIdLower = self.safe_string_lower(market, 'baseId', '')
+        quoteIdLower = self.safe_string_lower(market, 'quoteId', '')
         wsId = 'e_' + baseIdLower + quoteIdLower
         channel = 'market_' + wsId + '_kline_' + interval
         messageHash = 'ohlcv:' + symbol + ':' + timeframe
-        url = self.urls['api']['ws']['futurePublic']
-        message: dict = {
+        wsUrls = self.safe_dict(self.urls['api'], 'ws', {})
+        url = wsUrls['futurePublic']
+        message = {
             'event': 'sub',
             'params': {
                 'cb_id': wsId,
@@ -566,11 +656,43 @@ class bitrue(ccxt.async_support.bitrue):
         }
         request = self.deep_extend(message, params)
         ohlcv = await self.watch(url, messageHash, request, messageHash)
+        limitResolved = limit
         if self.newUpdates:
-            limit = ohlcv.getLimit(symbol, limit)
-        return self.filter_by_since_limit(ohlcv, since, limit, 0, True)
+            limitResolved = ohlcv.getLimit(symbol, limit)
+        return self.filter_by_since_limit(ohlcv, since, limitResolved, 0, True)
 
-    def handle_ohlcv(self, client: Client, message):
+    async def un_watch_ohlcv(self, symbol: str, timeframe: str = '1m', params: dict = {}) -> object:
+        """
+        unWatches OHLCV candles for a swap(futures) market
+
+        https://www.bitrue.com/api_docs_includes_file/futures/index.html#websocket-market-data
+
+        :param str symbol: unified symbol of the market to unwatch OHLCV data for
+        :param str timeframe: the length of time each candle represents
+        :param dict [params]: extra parameters specific to the exchange API endpoint
+        :returns boolean: True once the unsubscribe request has been sent(bitrue does not acknowledge it)
+        """
+        if self.markets is None:
+            await self.load_markets()
+        market = self.market(symbol)
+        symbolValue = self.safe_string(market, 'symbol', '')
+        if market['swap'] is not True:
+            raise NotSupported(self.id + ' unWatchOHLCV is only supported for swap markets')
+        futuresTimeframes = self.safe_dict(self.options, 'futuresTimeframes', {})
+        interval = self.safe_string(futuresTimeframes, timeframe)
+        if interval is None:
+            raise NotSupported(self.id + ' unWatchOHLCV does not support timeframe ' + timeframe)
+        baseIdLower = self.safe_string_lower(market, 'baseId', '')
+        quoteIdLower = self.safe_string_lower(market, 'quoteId', '')
+        wsId = 'e_' + baseIdLower + quoteIdLower
+        channel = 'market_' + wsId + '_kline_' + interval
+        subscription = {
+            'topic': 'ohlcv',
+            'symbolsAndTimeframes': [[symbolValue, timeframe]],
+        }
+        return await self.un_subscribe('ohlcv:' + symbolValue + ':' + timeframe, channel, wsId, subscription, params)
+
+    def handle_ohlcv(self, client: Client, message: dict):
         #
         #     {
         #         "channel": "market_e_btcusdt_kline_1min",
@@ -591,15 +713,21 @@ class bitrue(ccxt.async_support.bitrue):
         #
         channel = self.safe_string(message, 'channel')
         parts = channel.split('_')
-        wsBaseQuote = self.safe_string_lower(parts, 2)
+        wsBaseQuote = self.safe_string_lower(parts, 2, '')
         market = self.find_swap_market_by_ws_base_quote(wsBaseQuote)
-        if market is None:
+        symbol = self.safe_string(market, 'symbol')
+        if symbol is None:
             return
-        symbol = market['symbol']
         wsInterval = self.safe_string(parts, 4)
         futuresTimeframes = self.safe_dict(self.options, 'futuresTimeframes', {})
         timeframe = self.find_timeframe(wsInterval, futuresTimeframes)
-        tick = self.safe_value(message, 'tick')
+        if timeframe is None:
+            return
+        messageHash = 'ohlcv:' + symbol + ':' + timeframe
+        if not (messageHash in client.subscriptions):
+            # a late push for a channel that was unwatched, see handleTrades
+            return
+        tick = self.safe_dict(message, 'tick')
         if tick is None:
             return
         parsed = self.parse_ws_ohlcv(tick, market)
@@ -610,13 +738,11 @@ class bitrue(ccxt.async_support.bitrue):
             self.ohlcvs[symbol][timeframe] = ArrayCacheByTimestamp(limit)
         stored = self.ohlcvs[symbol][timeframe]
         stored.append(parsed)
-        messageHash = 'ohlcv:' + symbol + ':' + timeframe
         client.resolve(stored, messageHash)
 
-    def parse_ws_ohlcv(self, tick, market=None) -> list:
-        symbol = market['symbol']
-        idSeconds = self.safe_integer(tick, 'id')
-        timestamp = None if (idSeconds is None) else idSeconds * 1000
+    def parse_ws_ohlcv(self, tick: object, market: Market = None) -> list:
+        symbol = self.safe_string(market, 'symbol', '')
+        timestamp = self.safe_timestamp(tick, 'id')
         open = self.safe_number(tick, 'open')
         high = self.safe_number(tick, 'high')
         low = self.safe_number(tick, 'low')
@@ -625,7 +751,7 @@ class bitrue(ccxt.async_support.bitrue):
         baseVolume = self.convert_from_raw_quantity(symbol, rawVol)
         return [timestamp, open, high, low, close, baseVolume]
 
-    async def watch_ticker(self, symbol: str, params={}) -> Ticker:
+    async def watch_ticker(self, symbol: str, params: dict = {}) -> Ticker:
         """
         watches a 24h ticker for a swap(futures) market
 
@@ -633,20 +759,21 @@ class bitrue(ccxt.async_support.bitrue):
 
         :param str symbol: unified symbol of the market to fetch the ticker for
         :param dict [params]: extra parameters specific to the exchange API endpoint
-        :returns dict: a `ticker structure <https://docs.ccxt.com/#/?id=ticker-structure>`
+        :returns dict: a `ticker structure <https://docs.ccxt.com/?id=ticker-structure>`
         """
-        await self.load_markets()
+        if self.markets is None:
+            await self.load_markets()
         market = self.market(symbol)
-        symbol = market['symbol']
-        if not market['swap']:
+        if not self.safe_bool(market, 'swap', False):
             raise NotSupported(self.id + ' watchTicker is only supported for swap markets')
-        baseIdLower = self.safe_string_lower(market, 'baseId')
-        quoteIdLower = self.safe_string_lower(market, 'quoteId')
+        baseIdLower = self.safe_string_lower(market, 'baseId', '')
+        quoteIdLower = self.safe_string_lower(market, 'quoteId', '')
         wsId = 'e_' + baseIdLower + quoteIdLower
         channel = 'market_' + wsId + '_ticker'
         messageHash = 'ticker:' + symbol
-        url = self.urls['api']['ws']['futurePublic']
-        message: dict = {
+        wsUrls = self.safe_dict(self.urls['api'], 'ws', {})
+        url = wsUrls['futurePublic']
+        message = {
             'event': 'sub',
             'params': {
                 'cb_id': wsId,
@@ -656,7 +783,7 @@ class bitrue(ccxt.async_support.bitrue):
         request = self.deep_extend(message, params)
         return await self.watch(url, messageHash, request, messageHash)
 
-    def handle_ticker(self, client: Client, message):
+    def handle_ticker(self, client: Client, message: dict):
         #
         #     {
         #         "channel": "market_e_btcusdt_ticker",
@@ -675,12 +802,12 @@ class bitrue(ccxt.async_support.bitrue):
         #
         channel = self.safe_string(message, 'channel')
         parts = channel.split('_')
-        wsBaseQuote = self.safe_string_lower(parts, 2)
+        wsBaseQuote = self.safe_string_lower(parts, 2, '')
         market = self.find_swap_market_by_ws_base_quote(wsBaseQuote)
-        if market is None:
+        symbol = self.safe_string(market, 'symbol')
+        if symbol is None:
             return
-        symbol = market['symbol']
-        tick = self.safe_value(message, 'tick')
+        tick = self.safe_dict(message, 'tick')
         if tick is None:
             return
         timestamp = self.safe_integer(message, 'ts')
@@ -689,15 +816,15 @@ class bitrue(ccxt.async_support.bitrue):
         messageHash = 'ticker:' + symbol
         client.resolve(parsed, messageHash)
 
-    def parse_ws_ticker(self, tick, market, timestamp: Int = None) -> Ticker:
-        symbol = market['symbol']
+    def parse_ws_ticker(self, tick: dict, market: object, timestamp: Int = None) -> Ticker:
+        symbol = self.safe_string(market, 'symbol', '')
         rawVol = self.safe_number(tick, 'vol')
         rawAmount = self.safe_number(tick, 'amount')
         baseVolume = self.convert_from_raw_quantity(symbol, rawVol)
         quoteVolume = self.convert_from_raw_quantity(symbol, rawAmount)
         close = self.safe_number(tick, 'close')
-        rose = self.safe_number(tick, 'rose')
-        percentage = None if (rose is None) else rose * 100
+        rose = self.safe_string(tick, 'rose')
+        percentage = Precise.string_mul(rose, '100')
         return self.safe_ticker({
             'info': tick,
             'symbol': symbol,
@@ -721,16 +848,16 @@ class bitrue(ccxt.async_support.bitrue):
             'quoteVolume': quoteVolume,
         }, market)
 
-    def parse_ws_order_type(self, typeId):
-        types: dict = {
+    def parse_ws_order_type(self, typeId: Str) -> Str:
+        types = {
             '1': 'limit',
             '2': 'market',
             '3': 'limit',
         }
         return self.safe_string(types, typeId, typeId)
 
-    def parse_ws_order_status(self, status):
-        statuses: dict = {
+    def parse_ws_order_status(self, status: Str) -> Str:
+        statuses = {
             '0': 'open',  # The order has not been accepted by the engine.
             '1': 'open',  # The order has been accepted by the engine.
             '2': 'closed',  # The order has been completed.
@@ -740,22 +867,22 @@ class bitrue(ccxt.async_support.bitrue):
         }
         return self.safe_string(statuses, status, status)
 
-    def handle_ping(self, client: Client, message):
+    def handle_ping(self, client: Client, message: dict):
         self.spawn(self.pong, client, message)
 
-    async def pong(self, client, message):
+    async def pong(self, client: Client, message: dict):
         #
         #     {
         #         "ping": 1670057540627
         #     }
         #
         time = self.safe_integer(message, 'ping')
-        pong: dict = {
+        pong = {
             'pong': time,
         }
         await client.send(pong)
 
-    def handle_message(self, client: Client, message):
+    def handle_message(self, client: Client, message: dict):
         if 'channel' in message:
             channel = self.safe_string(message, 'channel')
             if channel.find('_depth_step') > -1:
@@ -770,7 +897,7 @@ class bitrue(ccxt.async_support.bitrue):
             self.handle_ping(client, message)
         else:
             event = self.safe_string(message, 'e')
-            handlers: dict = {
+            handlers = {
                 'BALANCE': self.handle_balance,
                 'ORDER': self.handle_order,
             }
@@ -778,30 +905,73 @@ class bitrue(ccxt.async_support.bitrue):
             if handler is not None:
                 handler(client, message)
 
-    async def authenticate(self, params={}):
-        listenKey = self.safe_value(self.options, 'listenKey')
+    async def authenticate(self, params: dict = {}) -> Str:
+        listenKey = self.safe_string(self.options, 'listenKey')
         if listenKey is None:
-            response = await self.openV1PrivatePostPoseidonApiV1ListenKey(params)
-            #
-            #     {
-            #         "msg": "succ",
-            #         "code": 200,
-            #         "data": {
-            #             "listenKey": "7d1ec51340f499d85bb33b00a96ef680bda28869d5c3374a444c5ca4847d1bf0"
-            #         }
-            #     }
-            #
-            data = self.safe_value(response, 'data', {})
-            key = self.safe_string(data, 'listenKey')
-            self.options['listenKey'] = key
-            self.options['listenKeyUrl'] = self.urls['api']['ws']['private'] + '/stream?listenKey=' + key
+            # single-flight leader election on a never-dialed client, see
+            # https://github.com/ccxt/ccxt/issues/29393: the key rides the
+            # stream url, so racing fetches mint several listenKeys and the
+            # losers dial '/stream?listenKey=' + an orphaned key whose
+            # subscriptions never deliver. the flight is registered in
+            # client.futures and settled through client.resolve/client.reject,
+            # so every mutation of that map happens under the ws client's own
+            # lock rather than through an unsynchronized map write
+            messageHash = 'authenticateFlight'
+            client = self.client('authenticationFlights')
+            if messageHash in client.futures:
+                # a flight is already in progress - wake when the leader
+                # settles it: the listenKey url is then in the options
+                await client.future(messageHash)
+                return self.safe_string(self.options, 'listenKeyUrl')
+            # register before the first await, so a concurrent caller entering
+            # authenticate () while this one is inside the fetch sees the flight
+            future = client.reusableFuture(messageHash)
+            try:
+                response = await self.openV1PrivatePostPoseidonApiV1ListenKey(params)
+                #
+                #     {
+                #         "msg": "succ",
+                #         "code": 200,
+                #         "data": {
+                #             "listenKey": "7d1ec51340f499d85bb33b00a96ef680bda28869d5c3374a444c5ca4847d1bf0"
+                #         }
+                #     }
+                #
+                data = self.safe_dict(response, 'data', {})
+                key = self.safe_string(data, 'listenKey')
+                if key is None:
+                    # reject instead of caching an empty credential, so
+                    # waiters retry rather than dial a hollow stream url
+                    raise AuthenticationError(self.id + ' authenticate() received an empty listenKey')
+                self.options['listenKey'] = key
+                wsUrls = self.safe_dict(self.urls['api'], 'ws', {})
+                wsUrl = self.safe_string(wsUrls, 'private')
+                if wsUrl is None:
+                    raise ExchangeError(self.id + ' authenticate() has no private websocket url')
+                self.options['listenKeyUrl'] = wsUrl + '/stream?listenKey=' + key
+                client.resolve(key, messageHash)
+            except Exception as e:
+                # reject the flight - all waiters throw and the next caller
+                # re-leads instead of deadlocking on a dead flight
+                client.reject(e, messageHash)
+            # rethrows to the leader on failure and attaches the handler that
+            # keeps an alone leader's rejection from crashing the process
+            await future
+            # only the leader schedules the keepalive, so a burst of watchers
+            # no longer stacks one refresh timer per racing caller. waiters
+            # early-return above, so this runs once per successful flight.
+            # it also has to stay the LAST statement of the block: master's
+            # build/csharpTranspiler.ts:154 rewrites this.delay with a greedy
+            # /this\.delay\(([^,]+),([^,]+),(.+)\)/ whose [^,] spans newlines,
+            # so any following statement carrying a comma gets swallowed into
+            # a bogus `new object[] {...}` argument
             refreshTimeout = self.safe_integer(self.options, 'listenKeyRefreshRate', 1800000)
             self.delay(refreshTimeout, self.keep_alive_listen_key)
-        return self.options['listenKeyUrl']
+        return self.safe_string(self.options, 'listenKeyUrl')
 
-    async def keep_alive_listen_key(self, params={}):
+    async def keep_alive_listen_key(self, params: dict = {}):
         listenKey = self.safe_string(self.options, 'listenKey')
-        request: dict = {
+        request = {
             'listenKey': listenKey,
         }
         try:

@@ -16,48 +16,22 @@ public final class SafeMethods {
         return (dv == null || dv.length == 0) ? null : dv[0];
     }
 
-    // ----------------------------
-
-    public static Object toStringOrNull(Object v) {
-        return (v == null) ? null : String.valueOf(v);
-    }
-
-    private static boolean listHasIndex(List<?> l, int i) {
-        return i >= 0 && i < l.size();
-    }
-
-    // ----------------------------
-
-    /**
-     * Attempts to coerce any Map-like object into by stringifying keys.
-     * Throws IllegalStateException if the input is not a Map.
-     */
-    public static Map<String, Object> ConvertToDictionaryOfStringObject(Object potentialDictionary) {
-        if (potentialDictionary instanceof Map<?, ?> m) {
-            Map<String, Object> result = new LinkedHashMap<>();
-            for (Map.Entry<?, ?> e : m.entrySet()) {
-                result.put(String.valueOf(e.getKey()), e.getValue());
-            }
-            return result;
-        }
-        throw new IllegalStateException("The provided object is not a dictionary.");
+    // string-typed default for the safeStringUpper/Lower family: the caller's argument
+    // when it is a String, null when it is absent or non-String — the same rule
+    // SafeStringTyped applies to its own default, so those six methods are String-or-null
+    // on every path and can be declared `String`
+    private static String optString(Object... dv) {
+        if (dv == null || dv.length == 0) return null;
+        if (dv[0] instanceof String s) return s;
+        return null;
     }
 
     // ----------------------------
 
-    public static Object SafeNumberN(Object obj, Object keys, Object... defaultValue) {
-        return SafeFloatN(obj, keys, defaultValue);
-    }
-    public static Object safeNumberN(Object obj, Object keys, Object... defaultValue) {
-        return SafeNumberN(obj, keys, defaultValue);
-    }
-
-    // ----------------------------
-
-    public static Object safeTimestampN(Object obj, List<Object> keys, Object... defaultValue2) {
+    public static Long safeTimestampN(Object obj, List<Object> keys, Object... defaultValue2) {
         Object defaultValue = opt(defaultValue2);
         Object result = SafeValueN(obj, keys);
-        if (result == null) return defaultValue;
+        if (result == null) return toLongQuiet(defaultValue);
 
         // string with '.' → treat as seconds, multiply by 1000 after parsing double
         if (result instanceof String s && s.contains(".")) {
@@ -70,11 +44,11 @@ public final class SafeMethods {
         return base * 1000;
     }
 
-    public static Object safeTimestamp(Object obj, Object key, Object... defaultValue) {
+    public static Long safeTimestamp(Object obj, Object key, Object... defaultValue) {
         return safeTimestampN(obj, Arrays.asList(key), defaultValue);
     }
 
-    public static Object safeTimestamp2(Object obj, Object key1, Object key2, Object... defaultValue) {
+    public static Long safeTimestamp2(Object obj, Object key1, Object key2, Object... defaultValue) {
         return safeTimestampN(obj, Arrays.asList(key1, key2), defaultValue);
     }
 
@@ -85,17 +59,13 @@ public final class SafeMethods {
         return (res == null) ? 0L : res;
     }
 
-    public static Object SafeInteger(Object obj, Object key, Object... defaultValue) {
+    public static Long SafeInteger(Object obj, Object key, Object... defaultValue) {
         Long res = SafeIntegerN(obj, Arrays.asList(key), defaultValue);
         return (res == null) ? null : res;
     }
 
-    public static Object SafeInteger2(Object obj, Object key1, Object key2, Object... defaultValue) {
+    public static Long SafeInteger2(Object obj, Object key1, Object key2, Object... defaultValue) {
         return SafeIntegerN(obj, Arrays.asList(key1, key2), defaultValue);
-    }
-
-    public static Object safeIntegerN(Object obj, List<Object> keys, Object... defaultValue) {
-        return SafeIntegerN(obj, keys, defaultValue);
     }
 
     public static Long SafeIntegerN(Object obj, Object keys, Object... defaultValue2) {
@@ -132,10 +102,6 @@ public final class SafeMethods {
         return (res == null) ? null : res;
     }
 
-    public static Double safeFloat(Object obj, Object key, Object... defaultValue) {
-        return SafeFloat(obj, key, defaultValue);
-    }
-
     public static Double safeFloat2(Object obj, Object key1, Object key2, Object... defaultValue) {
         return SafeFloatN(obj, Arrays.asList(key1, key2), defaultValue);
     }
@@ -144,7 +110,7 @@ public final class SafeMethods {
         return SafeFloatN(obj, (List<Object>) keys, defaultValue);
     }
 
-    public static Double SafeFloatN(Object obj, Object keys, Object... defaultValue2) {
+    private static Double SafeFloatN(Object obj, Object keys, Object... defaultValue2) {
         Object defaultValue = opt(defaultValue2);
         Double convertedDefault = (defaultValue == null) ? null : toDoubleQuiet(defaultValue);
         Object result = SafeValueN(obj, keys, defaultValue);
@@ -164,54 +130,106 @@ public final class SafeMethods {
     }
 
     // ----------------------------
+    // safeString family — value selection and default handling, TS-exact.
+    //
+    // Reference: ts/src/base/functions/type.ts
+    //   prop (o, k)   skips undefined / null / ''      (absent is null in Java)
+    //   safeString    String passthrough; finite Number -> String (x); everything else
+    //                 (booleans, lists, dicts, non-finite numbers) -> $default
+    //   prop2 / getValueFromKeysInArray  same skip rule for every extra key
+    //
+    // JS cannot tell `1` and `1.0` apart, so `String (1.0)` is "1". The Java JSON
+    // parser yields a Double for "1.0"; integral doubles collapse via Long.toString
+    // and non-integral doubles via BigDecimal.toPlainString (matching TS; python str
+    // (1.0) is "1.0"). Non-finite numbers are not coercible, per Number.isFinite.
+
+    /** TS `String (x)` when the value is string-coercible, otherwise null (caller applies the default). */
+    private static String stringValueOrNull(Object value) {
+        if (value == null) return null;
+        if (value instanceof String s) {
+            if (s.isEmpty()) return null;
+            return s;
+        }
+        if (value instanceof Number n) {
+            return numberValueOrNull(n);
+        }
+        // booleans, lists, dicts and arbitrary objects are not string-coercible in TS
+        return null;
+    }
+
+    /** TS `String (x)` for numbers: integral doubles lose the fraction ("1.0" -> "1"). */
+    private static String numberValueOrNull(Number number) {
+        if (number instanceof Integer || number instanceof Long || number instanceof Short || number instanceof Byte || number instanceof java.math.BigInteger) {
+            return number.toString();
+        }
+        if (number instanceof Float f) {
+            if (f.isNaN() || f.isInfinite()) return null;
+            long asLong = (long) f.doubleValue();
+            if ((float) asLong == f) return Long.toString(asLong);
+            return String.valueOf(f);
+        }
+        if (number instanceof java.math.BigDecimal bd) {
+            return bd.toPlainString();
+        }
+        double d = number.doubleValue();
+        if (Double.isNaN(d) || Double.isInfinite(d)) return null;
+        long asLong = (long) d;
+        if ((double) asLong == d && asLong < 9007199254740992L && asLong > -9007199254740992L) {
+            return Long.toString(asLong);
+        }
+        return java.math.BigDecimal.valueOf(d).stripTrailingZeros().toPlainString();
+    }
+
+    /** TS `$default`: a String default is returned verbatim, other types are not representable. */
+    private static String defaultOrNull(Object... defaultValue) {
+        Object dv = opt(defaultValue);
+        if (dv instanceof String s) return s;
+        return null;
+    }
+
+    /** TS safeString core: coerce a present value, else fall back to the default. */
+    private static String coerceOrDefault(Object value, Object... defaultValue) {
+        String s = stringValueOrNull(value);
+        if (s != null) return s;
+        return defaultOrNull(defaultValue);
+    }
+
+    /** TS `v !== undefined && v !== null && v !== ''` (undefined is null in Java). */
+    private static boolean isMissingValue(Object value) {
+        if (value == null) return true;
+        if (value instanceof String s) return s.isEmpty();
+        return false;
+    }
 
     public static String SafeStringTyped(Object obj, Object key, Object... defaultValue) {
-        Object res = SafeStringN(obj, Arrays.asList(key), defaultValue);
-        return (res == null) ? "" : (String) res;
+        Object result = SafeValue(obj, key);
+        return coerceOrDefault(result, defaultValue);
     }
 
-    public static Object SafeString(Object obj, Object key, Object... defaultValue) {
-        Object res = SafeStringN(obj, Arrays.asList(key), defaultValue);
-        return (res == null) ? null : res;
+    public static String SafeString(Object obj, Object key, Object... defaultValue) {
+        return SafeStringTyped(obj, key, defaultValue);
     }
 
-    public static Object safeString(Object obj, Object key, Object... defaultValue) {
-        return SafeStringN(obj, Arrays.asList(key), defaultValue);
+    static String safeString(Object obj, Object key, Object... defaultValue) {
+        return SafeStringTyped(obj, key, defaultValue);
     }
 
-    public static Object safeString2(Object obj, Object key1, Object key2, Object... defaultValue) {
-        return SafeStringN(obj, Arrays.asList(key1, key2), defaultValue);
+    public static String safeString2(Object obj, Object key1, Object key2, Object... defaultValue) {
+        // TS prop2: the first key holding a non-missing value wins; if that value is not
+        // string-coercible the default is returned and key2 is NOT tried.
+        Object first = SafeValue(obj, key1);
+        if (first != null) return coerceOrDefault(first, defaultValue);
+        Object second = SafeValue(obj, key2);
+        return coerceOrDefault(second, defaultValue);
     }
 
-    public static Object safeStringN(Object obj, Object keys, Object... defaultValue) {
-        return SafeStringN(obj, (List<Object>) keys, defaultValue);
+    static String safeStringN(Object obj, Object keys, Object... defaultValue) {
+        return SafeStringN(obj, keys, defaultValue);
     }
 
-    public static Object SafeStringN(Object obj, Object keys, Object... defaultValue) {
-        return SafeStringN(obj, (List<Object>) keys, defaultValue);
-    }
-
-    public static Object SafeStringN(Object obj, List<Object> keys, Object... defaultValue2) {
-        Object defaultValue = opt(defaultValue2);
-        Object result = SafeValueN(obj, keys, defaultValue);
-        if (result == null) return (defaultValue instanceof String s) ? s : null;
-
-        if (result instanceof List<?> || result instanceof Map<?, ?>) {
-            return (defaultValue instanceof String s) ? s : null;
-        }
-
-        String ret;
-        if (result instanceof Float f) {
-            ret = String.valueOf(f);
-        } else if (result instanceof Double d) {
-            ret = String.valueOf(d);
-        } else if (result instanceof java.math.BigDecimal bd) {
-            ret = bd.toPlainString();
-        } else {
-            ret = String.valueOf(result);
-        }
-        if (ret != null && !ret.isEmpty()) return ret;
-        return (defaultValue instanceof String s) ? s : null;
+    public static String SafeStringN(Object obj, Object keys, Object... defaultValue) {
+        Object result = SafeValueN(obj, keys);
+        return coerceOrDefault(result, defaultValue);
     }
 
     // ----------------------------
@@ -220,16 +238,8 @@ public final class SafeMethods {
         return SafeValueN(obj, Arrays.asList(key1), defaultValue);
     }
 
-    public static Object safeValue(Object obj, Object key1, Object... defaultValue) {
-        return SafeValueN(obj, Arrays.asList(key1), defaultValue);
-    }
-
     public static Object safeValue2(Object obj, Object key1, Object key2, Object... defaultValue) {
         return SafeValueN(obj, Arrays.asList(key1, key2), defaultValue);
-    }
-
-    public static Object safeValueN(Object obj, Object keys2, Object... defaultValue) {
-        return SafeValueN(obj, keys2, defaultValue);
     }
 
     public static Object SafeValueN(Object obj, Object keys2, Object... defaultValues) {
@@ -316,7 +326,8 @@ public final class SafeMethods {
                 }
                 if (idx >= 0 && idx < l.size()) {
                     Object val = l.get(idx);
-                    if (val != null) return val;
+                    // TS getValueFromKeysInArray skips '' as well as null
+                    if (!isMissingValue(val)) return val;
                 }
             }
             return defaultValue;
@@ -339,40 +350,40 @@ public final class SafeMethods {
 
     // ----------------------------
 
-    public static Object safeStringUpper(Object obj, Object key, Object... defaultValues) {
-        Object defaultValue = opt(defaultValues);
-        Object result = toStringOrNull(safeString(obj, key, defaultValue));
-        return (result == null)? defaultValue : ((String)result).toUpperCase();
+    public static String safeStringUpper(Object obj, Object key, Object... defaultValues) {
+        String result = safeString(obj, key);
+        if (result == null) return optString(defaultValues);
+        return result.toUpperCase();
     }
 
-    public static Object safeStringUpper2(Object obj, Object key1, Object key2, Object... defaultValues) {
-        Object defaultValue = opt(defaultValues);
-        Object result = safeString2(obj, key1, key2, defaultValue);
-        return (result == null)? defaultValue : ((String)result).toUpperCase();
+    public static String safeStringUpper2(Object obj, Object key1, Object key2, Object... defaultValues) {
+        String result = safeString2(obj, key1, key2);
+        if (result == null) return optString(defaultValues);
+        return result.toUpperCase();
     }
 
-    public static Object safeStringUpperN(Object obj, Object keys, Object... defaultValues) {
-        Object defaultValue = opt(defaultValues);
-        Object result = safeStringN(obj, keys, defaultValue);
-        return (result == null)? defaultValue : ((String)result).toUpperCase();
+    public static String safeStringUpperN(Object obj, Object keys, Object... defaultValues) {
+        String result = safeStringN(obj, keys);
+        if (result == null) return optString(defaultValues);
+        return result.toUpperCase();
     }
 
-    public static Object safeStringLower(Object obj, Object key, Object... defaultValues) {
-        Object defaultValue = opt(defaultValues);
-        Object result = safeString(obj, key, defaultValue);
-        return (result == null)? defaultValue : ((String)result).toLowerCase();
+    public static String safeStringLower(Object obj, Object key, Object... defaultValues) {
+        String result = safeString(obj, key);
+        if (result == null) return optString(defaultValues);
+        return result.toLowerCase();
     }
 
-    public static Object safeStringLower2(Object obj, Object key1, Object key2, Object... defaultValues) {
-        Object defaultValue = opt(defaultValues);
-        Object result = safeString2(obj, key1, key2, defaultValue);
-        return (result == null)? defaultValue : ((String)result).toLowerCase();
+    public static String safeStringLower2(Object obj, Object key1, Object key2, Object... defaultValues) {
+        String result = safeString2(obj, key1, key2);
+        if (result == null) return optString(defaultValues);
+        return result.toLowerCase();
     }
 
-    public static Object safeStringLowerN(Object obj, Object keys, Object... defaultValues) {
-        Object defaultValue = opt(defaultValues);
-        Object result = safeStringN(obj, keys, defaultValue);
-        return (result == null) ? defaultValue : ((String)result).toLowerCase();
+    public static String safeStringLowerN(Object obj, Object keys, Object... defaultValues) {
+        String result = safeStringN(obj, keys);
+        if (result == null) return optString(defaultValues);
+        return result.toLowerCase();
     }
 
     // ----------------------------
@@ -380,7 +391,7 @@ public final class SafeMethods {
     public static Long safeIntegerProduct(Object obj, Object key, Object multiplier, Object... defaultValue2) {
         Object defaultValue = opt(defaultValue2);
         if (multiplier == null) multiplier = 1;
-        Object result = SafeValueN(obj, Arrays.asList(key), defaultValue);
+        Object result = SafeValueN(obj, Arrays.asList(key));
         Long convertedDefault = (defaultValue == null) ? null : toLongQuiet(defaultValue);
         if (result == null) return convertedDefault;
 
@@ -393,46 +404,33 @@ public final class SafeMethods {
         return convertedDefault;
     }
 
-    public static Object safeIntegerProduct2(Object obj, Object key1, Object key2, Object multiplier, Object... defaultValue2) {
+    public static Long safeIntegerProduct2(Object obj, Object key1, Object key2, Object multiplier, Object... defaultValue2) {
         Object defaultValue = opt(defaultValue2);
-        Object result = SafeValueN(obj, Arrays.asList(key1, key2), defaultValue);
-        Object parsedValue = null;
+        Long convertedDefault = (defaultValue == null) ? null : toLongQuiet(defaultValue);
+        Object result = SafeValueN(obj, Arrays.asList(key1, key2));
+        if (result == null) return convertedDefault;
+        Long parsedValue = null;
         try {
             double r = Double.parseDouble(String.valueOf(result));
             double m = Double.parseDouble(String.valueOf(multiplier));
             parsedValue = (long) (r * m);
         } catch (Exception ignored) {
         }
-        return (parsedValue == null) ? defaultValue : parsedValue;
+        return (parsedValue == null) ? convertedDefault : parsedValue;
     }
 
-    public static Object safeIntegerProductN(Object obj, List<Object> keys, Object multiplier, Object... defaultValue2) {
+    public static Long safeIntegerProductN(Object obj, List<Object> keys, Object multiplier, Object... defaultValue2) {
         Object defaultValue = opt(defaultValue2);
-        Object result = SafeValueN(obj, keys, defaultValue);
-        if (result == null) return defaultValue;
-        Object parsedValue = null;
+        Long convertedDefault = (defaultValue == null) ? null : toLongQuiet(defaultValue);
+        Object result = SafeValueN(obj, keys);
+        if (result == null) return convertedDefault;
+        Long parsedValue = null;
         try {
             double r = Double.parseDouble(String.valueOf(result));
             double m = Double.parseDouble(String.valueOf(multiplier));
             parsedValue = (long) (r * m);
         } catch (Exception ignored) {
         }
-        return (parsedValue == null) ? defaultValue : parsedValue;
-    }
-
-    // ----------------------------
-
-    public static Boolean SafeBool(Object obj, Object key1, Boolean defaultValue) {
-        Object value = SafeValue(obj, key1);
-        if (value instanceof Boolean b) return b;
-        return defaultValue;
-    }
-
-    // vararg overload (optional default)
-    public static Boolean SafeBool(Object obj, Object key1, Object... defaultValue) {
-        Boolean def = (Boolean) opt(defaultValue);
-        Object value = SafeValue(obj, key1);
-        if (value instanceof Boolean b) return b;
-        return def;
+        return (parsedValue == null) ? convertedDefault : parsedValue;
     }
 }

@@ -26,22 +26,16 @@ dependencies {
 
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
-    // This dependency is exported to consumers, that is to say found on their compile classpath.
-    api(libs.commons.math3)
-
-    // This dependency is used internally, and not exposed to consumers on their own compile classpath.
-    implementation(libs.guava)
-
     implementation(libs.jackson.databind)
 
-    implementation(libs.web3j.crypto)
+    // BouncyCastle for secp256k1 (RFC 6979 ECDSA + recovery id) and keccak-256 —
+    // neither is in the JDK. Was org.web3j:crypto, which is a thin layer over the
+    // same BC calls but drags 15 extra jars (kotlin-stdlib, tuweni, jc-kzg, ...).
+    implementation(libs.bcprov)
 
     // Netty for WebSocket support (high-performance async I/O)
     implementation(libs.netty.codec.http)
     implementation(libs.netty.handler.proxy)
-
-    // msgpack for Hyperliquid (and other) signing flows
-    implementation(libs.msgpack.core)
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
@@ -54,6 +48,16 @@ java {
 tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
+    // Print wall time per test class and for the whole run so CI logs show
+    // which suites dominate the test step.
+    afterSuite(KotlinClosure2({ desc: TestDescriptor, result: TestResult ->
+        val ms = result.endTime - result.startTime
+        if (desc.className != null && desc.name == desc.className) {
+            println("TEST-CLASS ${desc.className} ${result.resultType} ${ms}ms tests=${result.testCount} skipped=${result.skippedTestCount} failed=${result.failedTestCount}")
+        } else if (desc.parent == null) {
+            println("TEST-TOTAL ${result.resultType} ${ms}ms tests=${result.testCount} skipped=${result.skippedTestCount} failed=${result.failedTestCount}")
+        }
+    }))
 }
 
 // The transpiled exchange sources are massive; fork the compiler with more heap.

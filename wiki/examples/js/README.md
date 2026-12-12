@@ -23,11 +23,9 @@ node path/to/example.js # substitute for actual filename here
 
 - [Aggregate Orderbook](./examples/js/aggregate-orderbook.md)
 
-- [Apex Example](./examples/js/apex-example.md)
-
-- [Apex Watch](./examples/js/apex-watch.md)
-
 - [Arbitrage Pairs](./examples/js/arbitrage-pairs.md)
+
+- [Backpack Stocks](./examples/js/backpack-stocks.md)
 
 - [Basic Chart](./examples/js/basic-chart.md)
 
@@ -39,8 +37,6 @@ node path/to/example.js # substitute for actual filename here
 
 - [Binance Fetch All Deposits](./examples/js/binance-fetch-all-deposits.md)
 
-- [Binance Fetch Balance Snapshot Watch Balance Updates](./examples/js/binance-fetch-balance-snapshot-watch-balance-updates.md)
-
 - [Binance Fetch Ohlcv Many Symbols Async Await](./examples/js/binance-fetch-ohlcv-many-symbols-async-await.md)
 
 - [Binance Fetch Ohlcv Many Symbols Promise Then Callbacks](./examples/js/binance-fetch-ohlcv-many-symbols-promise-then-callbacks.md)
@@ -48,8 +44,6 @@ node path/to/example.js # substitute for actual filename here
 - [Binance FetchTicker Delivery Vs Future](./examples/js/binance-fetchTicker-delivery-vs-future.md)
 
 - [Binance Futures Transfer From Sub Account To Master](./examples/js/binance-futures-transfer-from-sub-account-to-master.md)
-
-- [Binance Https Proxy](./examples/js/binance-https-proxy.md)
 
 - [Binance Margin Stop Order](./examples/js/binance-margin-stop-order.md)
 
@@ -65,10 +59,6 @@ node path/to/example.js # substitute for actual filename here
 
 - [Bitfinex Fetch Trades](./examples/js/bitfinex-fetch-trades.md)
 
-- [Bitfinex2 Fetch Trades](./examples/js/bitfinex2-fetch-trades.md)
-
-- [Bitmex Browser Cors Proxy](./examples/js/bitmex-browser-cors-proxy.md)
-
 - [Bitpanda FetchMyTrades Reduce](./examples/js/bitpanda-fetchMyTrades-reduce.md)
 
 - [Bitrue Fetch Balance](./examples/js/bitrue-fetch-balance.md)
@@ -76,8 +66,6 @@ node path/to/example.js # substitute for actual filename here
 - [Bitstamp Private Api](./examples/js/bitstamp-private-api.md)
 
 - [Bitstamp Public Api](./examples/js/bitstamp-public-api.md)
-
-- [Bittrex Balance](./examples/js/bittrex-balance.md)
 
 - [Bittrex Fetch Closed Orders History](./examples/js/bittrex-fetch-closed-orders-history.md)
 
@@ -98,10 +86,6 @@ node path/to/example.js # substitute for actual filename here
 - [Calculate Ohlcvs From Trades](./examples/js/calculate-ohlcvs-from-trades.md)
 
 - [Coinbase Fetch All Balances](./examples/js/coinbase-fetch-all-balances.md)
-
-- [Coinex Fetch All Deposit Addresses Using FetchDepositAddress](./examples/js/coinex-fetch-all-deposit-addresses-using-fetchDepositAddress.md)
-
-- [Coinex Futures](./examples/js/coinex-futures.md)
 
 - [Coinone Fetch Tickers](./examples/js/coinone-fetch-tickers.md)
 
@@ -149,7 +133,11 @@ node path/to/example.js # substitute for actual filename here
 
 - [Exchanges](./examples/js/exchanges.md)
 
+- [Extended Builder](./examples/js/extended-builder.md)
+
 - [Fetch All Balances](./examples/js/fetch-all-balances.md)
+
+- [Fetch All Deposit Addresses Using FetchDepositAddress](./examples/js/fetch-all-deposit-addresses-using-fetchDepositAddress.md)
 
 - [Fetch All Tickers To Files 2](./examples/js/fetch-all-tickers-to-files-2.md)
 
@@ -187,37 +175,37 @@ node path/to/example.js # substitute for actual filename here
 
 - [📂 Fetch Tickers](https://github.com/ccxt/ccxt/tree/master/./examples/js/fetch-tickers)
 
-- [Gateio Create Batch Order](./examples/js/gateio-create-batch-order.md)
+- [Gate Create Batch Order](./examples/js/gate-create-batch-order.md)
 
-- [Gateio Futures](./examples/js/gateio-futures.md)
+- [Gate Futures](./examples/js/gate-futures.md)
 
-- [Gateio Open Close Contract](./examples/js/gateio-open-close-contract.md)
+- [Gate Open Close Contract](./examples/js/gate-open-close-contract.md)
 
-- [Gateio Swap Watch Many Orderbooks](./examples/js/gateio-swap-watch-many-orderbooks.md)
+- [Gate Swap Watch Many Orderbooks](./examples/js/gate-swap-watch-many-orderbooks.md)
 
-- [Gateio Swaps](./examples/js/gateio-swaps.md)
+- [Gate Swaps](./examples/js/gate-swaps.md)
 
-- [Gateio Watch Balance](./examples/js/gateio-watch-balance.md)
+- [Gate Watch Balance](./examples/js/gate-watch-balance.md)
 
-- [Gateio Watch Order Book](./examples/js/gateio-watch-order-book.md)
-
-- [Gdax Fetch Trades Pagination](./examples/js/gdax-fetch-trades-pagination.md)
+- [Gate Watch Order Book](./examples/js/gate-watch-order-book.md)
 
 - [Graceful Shutdown](./examples/js/graceful-shutdown.md)
 
+- [Grvt Builder](./examples/js/grvt-builder.md)
+
 - [Hibachi Example](./examples/js/hibachi-example.md)
 
-- [Hitbtc2 Withdraw](./examples/js/hitbtc2-withdraw.md)
+- [Hitbtc Withdraw](./examples/js/hitbtc-withdraw.md)
 
 - [How To Import One Exchange Esm](./examples/js/how-to-import-one-exchange-esm.md)
 
-- [Huobi Futures](./examples/js/huobi-futures.md)
+- [Htx Futures](./examples/js/htx-futures.md)
 
-- [Huobi Open Close Contract](./examples/js/huobi-open-close-contract.md)
+- [Htx Market Buy Sell Fetch Trading Limits](./examples/js/htx-market-buy-sell-fetch-trading-limits.md)
 
-- [Huobi Swaps](./examples/js/huobi-swaps.md)
+- [Htx Open Close Contract](./examples/js/htx-open-close-contract.md)
 
-- [Huobipro Market Buy Sell Fetch Trading Limits](./examples/js/huobipro-market-buy-sell-fetch-trading-limits.md)
+- [Htx Swaps](./examples/js/htx-swaps.md)
 
 - [HybridCJSExample](./examples/js/hybridCJSExample.md)
 
@@ -225,7 +213,15 @@ node path/to/example.js # substitute for actual filename here
 
 - [Hyperliquid Load Hip3 Dexes](./examples/js/hyperliquid-load-hip3-dexes.md)
 
-- [Idex Fetch Balance](./examples/js/idex-fetch-balance.md)
+- [Hyperliquid Priority Fees](./examples/js/hyperliquid-priority-fees.md)
+
+- [Hyperliquid Trailing Order](./examples/js/hyperliquid-trailing-order.md)
+
+- [Ibkr Trade Bonds](./examples/js/ibkr-trade-bonds.md)
+
+- [Ibkr Trade Crypto](./examples/js/ibkr-trade-crypto.md)
+
+- [Ibkr Trade Stocks](./examples/js/ibkr-trade-stocks.md)
 
 - [Instantiate All At Once](./examples/js/instantiate-all-at-once.md)
 
@@ -267,17 +263,17 @@ node path/to/example.js # substitute for actual filename here
 
 - [Ohlcv Console Chart](./examples/js/ohlcv-console-chart.md)
 
-- [Okex Fetch Closed Orders Archive](./examples/js/okex-fetch-closed-orders-archive.md)
-
-- [Okex Transfer](./examples/js/okex-transfer.md)
-
-- [Okex Watch Balance And Create Order](./examples/js/okex-watch-balance-and-create-order.md)
-
 - [Okx Create Futures Order](./examples/js/okx-create-futures-order.md)
+
+- [Okx Fetch Closed Orders Archive](./examples/js/okx-fetch-closed-orders-archive.md)
 
 - [Okx Poll Fetch My Trades](./examples/js/okx-poll-fetch-my-trades.md)
 
 - [Okx Poll Rate Limit](./examples/js/okx-poll-rate-limit.md)
+
+- [Okx Transfer](./examples/js/okx-transfer.md)
+
+- [Okx Watch Balance And Create Order](./examples/js/okx-watch-balance-and-create-order.md)
 
 - [Okx Watch Tickers](./examples/js/okx-watch-tickers.md)
 
@@ -289,6 +285,12 @@ node path/to/example.js # substitute for actual filename here
 
 - [Order Book Extra Level Depth Param](./examples/js/order-book-extra-level-depth-param.md)
 
+- [Order Router Custom Plan](./examples/js/order-router-custom-plan.md)
+
+- [Order Router Stream](./examples/js/order-router-stream.md)
+
+- [Order Router](./examples/js/order-router.md)
+
 - [Phemex Create Order Position With Takeprofit Stoploss](./examples/js/phemex-create-order-position-with-takeprofit-stoploss.md)
 
 - [Poll Ohlcv](./examples/js/poll-ohlcv.md)
@@ -296,6 +298,8 @@ node path/to/example.js # substitute for actual filename here
 - [Poloniex Fetch Order Books](./examples/js/poloniex-fetch-order-books.md)
 
 - [Poloniex Limits Amount Min](./examples/js/poloniex-limits-amount-min.md)
+
+- [📂 Prediction](https://github.com/ccxt/ccxt/tree/master/./examples/js/prediction)
 
 - [Proxy Round Robin](./examples/js/proxy-round-robin.md)
 
@@ -310,8 +314,6 @@ node path/to/example.js # substitute for actual filename here
 - [Sort Swap Markets By Hourly Price Change](./examples/js/sort-swap-markets-by-hourly-price-change.md)
 
 - [Symbols](./examples/js/symbols.md)
-
-- [Theocean](./examples/js/theocean.md)
 
 - [Tickers](./examples/js/tickers.md)
 
@@ -343,25 +345,11 @@ node path/to/example.js # substitute for actual filename here
 
 - [Watch Vs Fetch](./examples/js/watch-vs-fetch.md)
 
-- [WatchPositions Many Exchanges Continuosly.D](./examples/js/watchPositions-many-exchanges-continuosly.d.md)
-
-- [WatchPositions Many Exchanges Continuosly.D.Ts](./examples/js/watchPositions-many-exchanges-continuosly.d.ts.md)
-
 - [WatchPositions Many Exchanges Continuosly](./examples/js/watchPositions-many-exchanges-continuosly.md)
-
-- [WatchPositions.D](./examples/js/watchPositions.d.md)
-
-- [WatchPositions.D.Ts](./examples/js/watchPositions.d.ts.md)
 
 - [WatchPositions](./examples/js/watchPositions.md)
 
-- [WatchPositionsForSymbols.D](./examples/js/watchPositionsForSymbols.d.md)
-
-- [WatchPositionsForSymbols.D.Ts](./examples/js/watchPositionsForSymbols.d.ts.md)
-
 - [WatchPositionsForSymbols](./examples/js/watchPositionsForSymbols.md)
-
-- [WatchTradesForSymbols](./examples/js/watchTradesForSymbols.md)
 
 - [Withdraw From One Exchange To Another](./examples/js/withdraw-from-one-exchange-to-another.md)
 

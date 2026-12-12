@@ -59,7 +59,7 @@ dydx.fetchTime (params?)
 <a name="fetchMarkets" id="fetchmarkets"></a>
 
 ### fetchMarkets{docsify-ignore}
-retrieves data on all markets for hyperliquid
+retrieves data on all markets for dydx
 
 **Kind**: instance method of [<code>dydx</code>](#dydx)  
 **Returns**: <code>Array&lt;object&gt;</code> - an array of objects representing market data
@@ -84,7 +84,7 @@ get the list of most recent trades for a particular symbol
 **Kind**: instance method of [<code>dydx</code>](#dydx)  
 **Returns**: <code>Array&lt;Trade&gt;</code> - a list of [trade structures](https://docs.ccxt.com/?id=public-trades)
 
-**See**: https://developer.woox.io/api-reference/endpoint/public_data/marketTrades  
+**See**: https://docs.dydx.xyz/indexer-client/http#get-trades  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -317,7 +317,7 @@ create a trade order
 | params.postOnly | <code>bool</code> | No | true or false whether the order is post-only |
 | params.reduceOnly | <code>bool</code> | No | true or false whether the order is reduce-only |
 | params.goodTillBlock | <code>float</code> | No | expired block number for the order, required for market order and non limit GTT order, default value is latestBlockHeight + 20 |
-| params.goodTillBlockTimeInSeconds | <code>float</code> | No | expired time elapsed for the order, required for limit GTT order and conditional, default value is 30 days |
+| params.goodTillBlockTimeInSeconds | <code>int</code> | No | expired time elapsed for the order, required for limit GTT order and conditional, default value is 30 days |
 
 
 ```javascript
@@ -344,7 +344,7 @@ cancels an open order
 | params.trigger | <code>boolean</code> | No | whether the order is a trigger/algo order |
 | params.orderFlags | <code>float</code> | No | default is 64, orderFlags for the order, market order and non limit GTT order is 0, limit GTT order is 64 and conditional order is 32 |
 | params.goodTillBlock | <code>float</code> | No | expired block number for the order, required for market order and non limit GTT order (orderFlags = 0), default value is latestBlockHeight + 20 |
-| params.goodTillBlockTimeInSeconds | <code>float</code> | No | expired time elapsed for the order, required for limit GTT order and conditional (orderFlagss > 0), default value is 30 days |
+| params.goodTillBlockTimeInSeconds | <code>int</code> | No | expired time elapsed for the order, required for limit GTT order and conditional (orderFlagss > 0), default value is 30 days |
 | params.subAccountId | <code>int</code> | No | sub account id, default is 0 |
 
 
@@ -382,7 +382,7 @@ dydx.cancelOrders (ids, symbol?, params?)
 fetches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>dydx</code>](#dydx)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://docs.dydx.xyz/indexer-client/http#get-perpetual-market-orderbook  
 
@@ -486,12 +486,12 @@ make a withdrawal
 | code | <code>string</code> | Yes | unified currency code |
 | amount | <code>float</code> | Yes | the amount to withdraw |
 | address | <code>string</code> | Yes | the address to withdraw to |
-| tag | <code>string</code> | Yes |  |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.tag | <code>string</code> | No | memo / destination tag, required for currencies in options['withdrawTagRequiredCurrencies'] |
 
 
 ```javascript
-dydx.withdraw (code, amount, address, tag, params?)
+dydx.withdraw (code, amount, address, params?)
 ```
 
 
@@ -661,7 +661,7 @@ dydx.unWatchTrades (symbol, params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>dydx</code>](#dydx)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://docs.dydx.xyz/indexer-client/websockets#orders  
 
@@ -683,7 +683,7 @@ dydx.watchOrderBook (symbol, limit?, params?)
 unWatches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>dydx</code>](#dydx)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://docs.dydx.xyz/indexer-client/websockets#orders  
 

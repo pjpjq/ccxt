@@ -8,10 +8,12 @@ import (
 	"math/rand/v2"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
 	ccxt "github.com/ccxt/ccxt/go/v4"
+	ccxtprediction "github.com/ccxt/ccxt/go/v4/prediction"
 	ccxtpro "github.com/ccxt/ccxt/go/v4/pro"
 )
 
@@ -32,240 +34,215 @@ func getRandomKeyFromList(list []string) string {
 	return list[randomIndex]
 }
 
-func benchmarks(exchangeName string) {
-
-	dir := GetRootDir()
-
-	baseDir := dir + "/go/cli"
-
-	marketsFile := baseDir + "/bench/markets.json"
-	marketsContent := IoFileRead(marketsFile, true)
-
-	tickersFile := baseDir + "/bench/tickers.json"
-	ohlcvFile := baseDir + "/bench/ohlcv.json"
-	orderBookFile := baseDir + "/bench/orderbook.json"
-	tradesFile := baseDir + "/bench/trades.json"
-
-	tickersContent := IoFileRead(tickersFile, true)
-	ohlcvContent := IoFileRead(ohlcvFile, true)
-	orderBookContent := IoFileRead(orderBookFile, true)
-	tradesContent := IoFileRead(tradesFile, true)
-
-	var exchange ccxt.ICoreExchange
-	settings := make(map[string]any)
-	settings["markets"] = marketsContent.(map[string]any)
-	suc := true
-	if slices.Contains(ccxtpro.Exchanges, exchangeName) {
-		exchange, suc = ccxtpro.DynamicallyCreateInstance(exchangeName, settings)
-	} else {
-		exchange, suc = ccxt.DynamicallyCreateInstance(exchangeName, settings)
-	}
-	if !suc {
-		panic(suc)
-	}
-	var derivedExchange ccxt.IDerivedExchange
-	derivedExchange = exchange.(ccxt.IDerivedExchange)
-	// exchange.Markets = exchange.MapToSafeMap(marketsContent.(map[string]any))
-
-	beforeTickerNs := time.Now().UnixNano()
-	_ = derivedExchange.ParseTickers(tickersContent)
-	afterTickerNs := time.Now().UnixNano()
-	_ = derivedExchange.ParseOHLCV(ohlcvContent, nil)
-	afterOHLCV := time.Now().UnixNano()
-	ob := derivedExchange.ParseOrderBook(orderBookContent, "BTC/USDT", nil)
-	afterOrderBook := time.Now().UnixNano()
-	_ = derivedExchange.ParseTrades(tradesContent, nil)
-	afterTrades := time.Now().UnixNano()
-
-	tickerNs := afterTickerNs - beforeTickerNs
-	ohlcvNs := afterOHLCV - afterTickerNs
-	orderBookNs := afterOrderBook - afterOHLCV
-	tradesNs := afterTrades - afterOrderBook
-	fmt.Println("|--------------------------------------------|")
-	fmt.Println("| [2000+] parseTickers:   ", tickerNs, "ns ", tickerNs/1000000, "ms")
-	fmt.Println("| [500]   parseOHLCV:     ", afterOHLCV-afterTickerNs, "ns ", ohlcvNs/1000000, "ms")
-	fmt.Println("| [5000]  parseOrderBook: ", afterOrderBook-afterOHLCV, "ns ", orderBookNs/1000000, "ms")
-	fmt.Println("| [1000]  parseTrades:    ", afterTrades-afterOrderBook, "ns ", tradesNs/1000000, "ms")
-	fmt.Println("|--------------------------------------------|")
-
-	testMap := map[string]any{
-		"first":  1,
-		"second": "2",
-		"third":  3.0,
-	}
-
-	testMapKeys := []string{"first", "second", "third"}
-
-	toExtendMap := map[string]any{
-		"fourth": 4,
-		"first":  2,
-		"third": map[string]any{
-			"nested": 3,
-		},
-	}
-
-	testArr := []any{
-		1,
-		"2",
-		3.0,
-	}
-
-	// safeNumber on a map
-	var safeNumberRes int64 = 0
-	for i := 0; i < 1000; i++ {
-		beforeNs := time.Now().UnixNano()
-		_ = exchange.SafeNumber(testMap, getRandomKeyFromList(testMapKeys))
-		afterNs := time.Now().UnixNano()
-		took := afterNs - beforeNs
-		safeNumberRes += took
-	}
-
-	fmt.Println("|--------------------------------------------|")
-	fmt.Println("|  safeNumber on a map:     ", safeNumberRes, "ns")
-	fmt.Println("|  safeNumber on a map avg: ", safeNumberRes/1000, "ns")
-
-	var safeNumberResArr int64 = 0
-	for i := 0; i < 1000; i++ {
-		beforeNs := time.Now().UnixNano()
-		_ = exchange.SafeNumber(testArr, 0)
-		afterNs := time.Now().UnixNano()
-		took := afterNs - beforeNs
-		safeNumberResArr += took
-	}
-
-	fmt.Println("|--------------------------------------------|")
-	fmt.Println("|  safeNumber on an array:     ", safeNumberResArr, "ns")
-	fmt.Println("|  safeNumber on an array avg: ", safeNumberResArr/1000, "ns")
-	fmt.Println("|--------------------------------------------|")
-
-	var safeIntegerRes int64 = 0
-	for i := 0; i < 1000; i++ {
-		beforeNs := time.Now().UnixNano()
-		_ = exchange.SafeInteger(testMap, getRandomKeyFromList(testMapKeys))
-		afterNs := time.Now().UnixNano()
-		took := afterNs - beforeNs
-		safeIntegerRes += took
-	}
-
-	fmt.Println("|--------------------------------------------|")
-	fmt.Println("|  safeInteger on a map:     ", safeIntegerRes, "ns")
-	fmt.Println("|  safeInteger on a map avg: ", safeIntegerRes/1000, "ns")
-	fmt.Println("|--------------------------------------------|")
-
-	var safeIntegerResArr int64 = 0
-	for i := 0; i < 1000; i++ {
-		beforeNs := time.Now().UnixNano()
-		_ = exchange.SafeInteger(testArr, 0)
-		afterNs := time.Now().UnixNano()
-		took := afterNs - beforeNs
-		safeIntegerResArr += took
-	}
-
-	fmt.Println("|--------------------------------------------|")
-	fmt.Println("|  safeInteger on an array:     ", safeIntegerResArr, "ns")
-	fmt.Println("|  safeInteger on an array avg: ", safeIntegerResArr/1000, "ns")
-	fmt.Println("|--------------------------------------------|")
-
-	var safeStringRes int64 = 0
-	for i := 0; i < 1000; i++ {
-		beforeNs := time.Now().UnixNano()
-		_ = exchange.SafeString(testMap, getRandomKeyFromList(testMapKeys))
-		afterNs := time.Now().UnixNano()
-		took := afterNs - beforeNs
-		safeStringRes += took
-	}
-
-	fmt.Println("|--------------------------------------------|")
-	fmt.Println("|  safeString on a map:     ", safeStringRes, "ns")
-	fmt.Println("|  safeString on a map avg: ", safeStringRes/1000, "ns")
-	fmt.Println("|--------------------------------------------|")
-
-	var safeStringResArr int64 = 0
-	for i := 0; i < 1000; i++ {
-		beforeNs := time.Now().UnixNano()
-		_ = exchange.SafeString(testArr, 0)
-		afterNs := time.Now().UnixNano()
-		took := afterNs - beforeNs
-		safeStringResArr += took
-	}
-
-	fmt.Println("|--------------------------------------------|")
-	fmt.Println("|  safeString on an array:     ", safeStringResArr, "ns")
-	fmt.Println("|  safeString on an array avg: ", safeStringResArr/1000, "ns")
-	fmt.Println("|--------------------------------------------|")
-
-	var deepExtendRes int64 = 0
-	for i := 0; i < 1000; i++ {
-		beforeNs := time.Now().UnixNano()
-		_ = exchange.DeepExtend(testMap, toExtendMap)
-		afterNs := time.Now().UnixNano()
-		took := afterNs - beforeNs
-		deepExtendRes += took
-	}
-
-	fmt.Println("|--------------------------------------------|")
-	fmt.Println("|  deepExtend on a map:     ", deepExtendRes, "ns")
-	fmt.Println("|  deepExtend on a map avg: ", deepExtendRes/1000, "ns")
-	fmt.Println("|--------------------------------------------|")
-
-	var inOpRes int64 = 0
-	for i := 0; i < 1000; i++ {
-		beforeNs := time.Now().UnixNano()
-		_ = ccxt.InOp("first", testMap)
-		afterNs := time.Now().UnixNano()
-		took := afterNs - beforeNs
-		inOpRes += took
-	}
-
-	fmt.Println("|--------------------------------------------|")
-	fmt.Println("|  inOp on a map:     ", inOpRes, "ns")
-	fmt.Println("|  inOp on a map avg: ", inOpRes/1000, "ns")
-	fmt.Println("|--------------------------------------------|")
-
-	var getValueRes int64 = 0
-	for i := 0; i < 1000; i++ {
-		beforeNs := time.Now().UnixNano()
-		_ = ccxt.GetValue(testMap, getRandomKeyFromList(testMapKeys))
-		afterNs := time.Now().UnixNano()
-		took := afterNs - beforeNs
-		getValueRes += took
-	}
-
-	fmt.Println("|--------------------------------------------|")
-	fmt.Println("|  getValue on a map:     ", getValueRes, "ns")
-	fmt.Println("|  getValue on a map avg: ", getValueRes/1000, "ns")
-	fmt.Println("|--------------------------------------------|")
-
-	var getValueArrRes int64 = 0
-	for i := 0; i < 1000; i++ {
-		beforeNs := time.Now().UnixNano()
-		_ = ccxt.GetValue(testArr, 0)
-		afterNs := time.Now().UnixNano()
-		took := afterNs - beforeNs
-		getValueArrRes += took
-	}
-
-	fmt.Println("|--------------------------------------------|")
-	fmt.Println("|  getValue on an array:     ", getValueArrRes, "ns")
-	fmt.Println("|  getValue on an array avg: ", getValueArrRes/1000, "ns")
-	fmt.Println("|--------------------------------------------|")
-
-	obBids := ccxt.GetValue(ob, "bids")
-	var sortByRes int64 = 0
-	for i := 0; i < 1000; i++ {
-		beforeNs := time.Now().UnixNano()
-		_ = exchange.SortBy(obBids, 0)
-		afterNs := time.Now().UnixNano()
-		took := afterNs - beforeNs
-		sortByRes += took
-	}
-
-	fmt.Println("|--------------------------------------------|")
-	fmt.Println("|  sortBy on an array:     ", sortByRes, "ns")
-	fmt.Println("|  sortBy on an array avg: ", sortByRes/1000, "ns")
-	fmt.Println("|  sortBy on an array avg: ", sortByRes/1000/1000000, "ms")
-	fmt.Println("|--------------------------------------------|")
-}
+// benchmarks is commented out: it does not compile against the current generated exchanges (see --bench below)
+// func benchmarks(exchangeName string) {
+//
+// 	dir := GetRootDir()
+//
+// 	baseDir := dir + "/go/cli"
+//
+// 	marketsFile := baseDir + "/bench/markets.json"
+// 	marketsContent := IoFileRead(marketsFile, true)
+//
+// 	tickersFile := baseDir + "/bench/tickers.json"
+// 	ohlcvFile := baseDir + "/bench/ohlcv.json"
+// 	orderBookFile := baseDir + "/bench/orderbook.json"
+// 	tradesFile := baseDir + "/bench/trades.json"
+//
+// 	tickersContent := IoFileRead(tickersFile, true)
+// 	ohlcvContent := IoFileRead(ohlcvFile, true)
+// 	orderBookContent := IoFileRead(orderBookFile, true)
+// 	tradesContent := IoFileRead(tradesFile, true)
+//
+// 	var exchange ccxt.ICoreExchange
+// 	settings := make(map[string]any)
+// 	settings["markets"] = marketsContent.(map[string]any)
+// 	suc := true
+// 	if isPredictionExchange(exchangeName) {
+// 		exchange, suc = ccxtprediction.DynamicallyCreateInstance(exchangeName, settings)
+// 	} else if slices.Contains(ccxtpro.Exchanges, exchangeName) {
+// 		exchange, suc = ccxtpro.DynamicallyCreateInstance(exchangeName, settings)
+// 	} else {
+// 		exchange, suc = ccxt.DynamicallyCreateInstance(exchangeName, settings)
+// 	}
+// 	if !suc {
+// 		panic(suc)
+// 	}
+// 	var derivedExchange ccxt.IDerivedExchange
+// 	derivedExchange = exchange.(ccxt.IDerivedExchange)
+// 	// exchange.Markets = exchange.MapToSafeMap(marketsContent.(map[string]any))
+//
+// 	beforeTickerNs := time.Now().UnixNano()
+// 	_ = derivedExchange.ParseTickers(tickersContent)
+// 	afterTickerNs := time.Now().UnixNano()
+// 	_ = derivedExchange.ParseOHLCV(ohlcvContent, nil)
+// 	afterOHLCV := time.Now().UnixNano()
+// 	ob := derivedExchange.ParseOrderBook(orderBookContent, "BTC/USDT", nil)
+// 	afterOrderBook := time.Now().UnixNano()
+// 	_ = derivedExchange.ParseTrades(tradesContent, nil)
+// 	afterTrades := time.Now().UnixNano()
+//
+// 	tickerNs := afterTickerNs - beforeTickerNs
+// 	ohlcvNs := afterOHLCV - afterTickerNs
+// 	orderBookNs := afterOrderBook - afterOHLCV
+// 	tradesNs := afterTrades - afterOrderBook
+// 	fmt.Println("|--------------------------------------------|")
+// 	fmt.Println("| [2000+] parseTickers:   ", tickerNs, "ns ", tickerNs/1000000, "ms")
+// 	fmt.Println("| [500]   parseOHLCV:     ", afterOHLCV-afterTickerNs, "ns ", ohlcvNs/1000000, "ms")
+// 	fmt.Println("| [5000]  parseOrderBook: ", afterOrderBook-afterOHLCV, "ns ", orderBookNs/1000000, "ms")
+// 	fmt.Println("| [1000]  parseTrades:    ", afterTrades-afterOrderBook, "ns ", tradesNs/1000000, "ms")
+// 	fmt.Println("|--------------------------------------------|")
+//
+// 	testMap := map[string]any{
+// 		"first":  1,
+// 		"second": "2",
+// 		"third":  3.0,
+// 	}
+//
+// 	testMapKeys := []string{"first", "second", "third"}
+//
+// 	toExtendMap := map[string]any{
+// 		"fourth": 4,
+// 		"first":  2,
+// 		"third": map[string]any{
+// 			"nested": 3,
+// 		},
+// 	}
+//
+// 	testArr := []any{
+// 		1,
+// 		"2",
+// 		3.0,
+// 	}
+//
+// 	// safeNumber on a map
+// 	var safeNumberRes int64 = 0
+// 	for i := 0; i < 1000; i++ {
+// 		beforeNs := time.Now().UnixNano()
+// 		_ = exchange.SafeNumber(testMap, getRandomKeyFromList(testMapKeys))
+// 		afterNs := time.Now().UnixNano()
+// 		took := afterNs - beforeNs
+// 		safeNumberRes += took
+// 	}
+//
+// 	fmt.Println("|--------------------------------------------|")
+// 	fmt.Println("|  safeNumber on a map:     ", safeNumberRes, "ns")
+// 	fmt.Println("|  safeNumber on a map avg: ", safeNumberRes/1000, "ns")
+//
+// 	var safeNumberResArr int64 = 0
+// 	for i := 0; i < 1000; i++ {
+// 		beforeNs := time.Now().UnixNano()
+// 		_ = exchange.SafeNumber(testArr, 0)
+// 		afterNs := time.Now().UnixNano()
+// 		took := afterNs - beforeNs
+// 		safeNumberResArr += took
+// 	}
+//
+// 	fmt.Println("|--------------------------------------------|")
+// 	fmt.Println("|  safeNumber on an array:     ", safeNumberResArr, "ns")
+// 	fmt.Println("|  safeNumber on an array avg: ", safeNumberResArr/1000, "ns")
+// 	fmt.Println("|--------------------------------------------|")
+//
+// 	var safeIntegerRes int64 = 0
+// 	for i := 0; i < 1000; i++ {
+// 		beforeNs := time.Now().UnixNano()
+// 		_ = exchange.SafeInteger(testMap, getRandomKeyFromList(testMapKeys))
+// 		afterNs := time.Now().UnixNano()
+// 		took := afterNs - beforeNs
+// 		safeIntegerRes += took
+// 	}
+//
+// 	fmt.Println("|--------------------------------------------|")
+// 	fmt.Println("|  safeInteger on a map:     ", safeIntegerRes, "ns")
+// 	fmt.Println("|  safeInteger on a map avg: ", safeIntegerRes/1000, "ns")
+// 	fmt.Println("|--------------------------------------------|")
+//
+// 	var safeIntegerResArr int64 = 0
+// 	for i := 0; i < 1000; i++ {
+// 		beforeNs := time.Now().UnixNano()
+// 		_ = exchange.SafeInteger(testArr, 0)
+// 		afterNs := time.Now().UnixNano()
+// 		took := afterNs - beforeNs
+// 		safeIntegerResArr += took
+// 	}
+//
+// 	fmt.Println("|--------------------------------------------|")
+// 	fmt.Println("|  safeInteger on an array:     ", safeIntegerResArr, "ns")
+// 	fmt.Println("|  safeInteger on an array avg: ", safeIntegerResArr/1000, "ns")
+// 	fmt.Println("|--------------------------------------------|")
+//
+// 	var safeStringRes int64 = 0
+// 	for i := 0; i < 1000; i++ {
+// 		beforeNs := time.Now().UnixNano()
+// 		_ = exchange.SafeString(testMap, getRandomKeyFromList(testMapKeys))
+// 		afterNs := time.Now().UnixNano()
+// 		took := afterNs - beforeNs
+// 		safeStringRes += took
+// 	}
+//
+// 	fmt.Println("|--------------------------------------------|")
+// 	fmt.Println("|  safeString on a map:     ", safeStringRes, "ns")
+// 	fmt.Println("|  safeString on a map avg: ", safeStringRes/1000, "ns")
+// 	fmt.Println("|--------------------------------------------|")
+//
+// 	var safeStringResArr int64 = 0
+// 	for i := 0; i < 1000; i++ {
+// 		beforeNs := time.Now().UnixNano()
+// 		_ = exchange.SafeString(testArr, 0)
+// 		afterNs := time.Now().UnixNano()
+// 		took := afterNs - beforeNs
+// 		safeStringResArr += took
+// 	}
+//
+// 	fmt.Println("|--------------------------------------------|")
+// 	fmt.Println("|  safeString on an array:     ", safeStringResArr, "ns")
+// 	fmt.Println("|  safeString on an array avg: ", safeStringResArr/1000, "ns")
+// 	fmt.Println("|--------------------------------------------|")
+//
+// 	var deepExtendRes int64 = 0
+// 	for i := 0; i < 1000; i++ {
+// 		beforeNs := time.Now().UnixNano()
+// 		_ = exchange.DeepExtend(testMap, toExtendMap)
+// 		afterNs := time.Now().UnixNano()
+// 		took := afterNs - beforeNs
+// 		deepExtendRes += took
+// 	}
+//
+// 	fmt.Println("|--------------------------------------------|")
+// 	fmt.Println("|  deepExtend on a map:     ", deepExtendRes, "ns")
+// 	fmt.Println("|  deepExtend on a map avg: ", deepExtendRes/1000, "ns")
+// 	fmt.Println("|--------------------------------------------|")
+//
+// 	var inOpRes int64 = 0
+// 	for i := 0; i < 1000; i++ {
+// 		beforeNs := time.Now().UnixNano()
+// 		_ = ccxt.InOp("first", testMap)
+// 		afterNs := time.Now().UnixNano()
+// 		took := afterNs - beforeNs
+// 		inOpRes += took
+// 	}
+//
+// 	fmt.Println("|--------------------------------------------|")
+// 	fmt.Println("|  inOp on a map:     ", inOpRes, "ns")
+// 	fmt.Println("|  inOp on a map avg: ", inOpRes/1000, "ns")
+// 	fmt.Println("|--------------------------------------------|")
+//
+// 	obBids := exchange.SafeValue(ob, "bids")
+// 	var sortByRes int64 = 0
+// 	for i := 0; i < 1000; i++ {
+// 		beforeNs := time.Now().UnixNano()
+// 		_ = exchange.SortBy(obBids, 0)
+// 		afterNs := time.Now().UnixNano()
+// 		took := afterNs - beforeNs
+// 		sortByRes += took
+// 	}
+//
+// 	fmt.Println("|--------------------------------------------|")
+// 	fmt.Println("|  sortBy on an array:     ", sortByRes, "ns")
+// 	fmt.Println("|  sortBy on an array avg: ", sortByRes/1000, "ns")
+// 	fmt.Println("|  sortBy on an array avg: ", sortByRes/1000/1000000, "ms")
+// 	fmt.Println("|--------------------------------------------|")
+// }
 
 func contains(arr []any, item any) bool {
 	for _, a := range arr {
@@ -283,16 +260,6 @@ func containsStr(arr []string, item string) bool {
 		}
 	}
 	return false
-}
-
-func JsonParse(jsonStr2 any) any {
-	jsonStr := jsonStr2.(string)
-	var result any
-	err := json.Unmarshal([]byte(jsonStr), &result)
-	if err != nil {
-		return nil
-	}
-	return result
 }
 
 func GetRootDir() string {
@@ -328,9 +295,9 @@ func IoFileRead(path any, decode ...any) any {
 			}
 			return result
 		}
-		resStr := string(content)
-		jsonObject := JsonParse(resStr)
-		return jsonObject
+		var result any
+		_ = json.Unmarshal(content, &result)
+		return result
 	default:
 		log.Fatal("ioFileRead expects a string for the path")
 		return nil
@@ -403,12 +370,29 @@ func SetCredentials(instance ccxt.ICoreExchange) {
 		if valBool {
 			parsedKey := strings.ToUpper(instance.GetId()) + "_" + strings.ToUpper(key)
 
-			res := os.Getenv(parsedKey)
+			// CCXT_-prefixed name takes precedence, example: CCXT_KRAKEN_APIKEY
+			res := os.Getenv("CCXT_" + parsedKey)
+			if res == "" {
+				res = os.Getenv(parsedKey)
+			}
 			if res != "" {
 				SetCredential(instance, key, res)
 			}
 		}
 	}
+}
+
+// isPredictionExchange reports whether id should resolve from the prediction namespace:
+// regular ids win for ids present in both (e.g. hyperliquid); --prediction / -p forces
+// the prediction namespace, and prediction is the fallback for prediction-only ids
+func isPredictionExchange(exchangeName string) bool {
+	if !slices.Contains(ccxtprediction.Exchanges, exchangeName) {
+		return false
+	}
+	if containsStr(os.Args, "--prediction") || containsStr(os.Args, "-p") {
+		return true
+	}
+	return !slices.Contains(ccxt.Exchanges, exchangeName)
 }
 
 func main() {
@@ -434,14 +418,18 @@ func main() {
 	exchangeIds := IoFileRead(exchangeFile, true)
 	exchangeIdsMap := exchangeIds.(map[string]any)
 	exchangeIdsList := exchangeIdsMap["ids"].([]any)
+	predictionIdsList := []any{}
+	if predictionRaw, ok := exchangeIdsMap["prediction"]; ok {
+		predictionIdsList = predictionRaw.([]any)
+	}
 
-	if !contains(exchangeIdsList, exchangeName) {
+	if !contains(exchangeIdsList, exchangeName) && !contains(predictionIdsList, exchangeName) {
 		panic(Red + "Exchange not found in exchanges.json" + Reset)
 	}
 
 	if containsStr(os.Args, "--bench") {
-		benchmarks(exchangeName)
-		return
+		// benchmarks(exchangeName)
+		panic(Red + "--bench is disabled: the benchmarks function is commented out" + Reset)
 	}
 
 	var flags []string
@@ -455,16 +443,19 @@ func main() {
 	for _, arg := range args[3:] {
 		if !strings.HasPrefix(arg, "--") {
 			// parameters = append(parameters, arg)
-			if strings.HasPrefix(arg, "{") {
-				parameters = append(parameters, JsonParse(arg))
-			} else if strings.HasPrefix(arg, "[") {
-				parameters = append(parameters, JsonParse(arg))
+			if strings.HasPrefix(arg, "{") || strings.HasPrefix(arg, "[") {
+				var parsed any
+				_ = json.Unmarshal([]byte(arg), &parsed)
+				parameters = append(parameters, parsed)
 			} else if arg == "null" {
 				parameters = append(parameters, nil)
 			} else if arg == "true" {
 				parameters = append(parameters, true)
 			} else if arg == "false" {
 				parameters = append(parameters, false)
+			} else if numeric, isNumeric := parseNumericArg(arg); isNumeric {
+				// mirror the ts cli: "123" -> int, "0.5" -> float, so the typed args (amount, price, since, limit) are accepted
+				parameters = append(parameters, numeric)
 			} else {
 				parameters = append(parameters, arg)
 			}
@@ -491,7 +482,9 @@ func main() {
 	cmdSettings := InitOptions(flags)
 	var instance ccxt.ICoreExchange
 	suc := true
-	if slices.Contains(ccxtpro.Exchanges, exchangeName) {
+	if isPredictionExchange(exchangeName) {
+		instance, suc = ccxtprediction.DynamicallyCreateInstance(exchangeName, exchange.DeepExtend(cmdSettings, exchangeSettings))
+	} else if slices.Contains(ccxtpro.Exchanges, exchangeName) {
 		instance, suc = ccxtpro.DynamicallyCreateInstance(exchangeName, exchange.DeepExtend(cmdSettings, exchangeSettings))
 	} else {
 		instance, suc = ccxt.DynamicallyCreateInstance(exchangeName, exchange.DeepExtend(cmdSettings, exchangeSettings))
@@ -506,12 +499,20 @@ func main() {
 		SetCredentials(instance)
 	}
 
-	<-instance.LoadMarkets()
+	loaded := <-instance.LoadMarketsAsync(false, map[string]any{})
+	if loaded.Err != nil {
+		fmt.Println(Red + loaded.Err.Error() + Reset)
+		os.Exit(1)
+	}
 
 	before := time.Now().UnixMilli()
 	for true {
 		res := <-instance.CallInternal(method, parameters...)
-		PrettyPrintData(res)
+		if res.Err != nil {
+			fmt.Println(Red + res.Err.Error() + Reset)
+		} else {
+			PrettyPrintData(res.Value)
+		}
 
 		if !strings.HasPrefix(method, "watch") {
 			break
@@ -521,4 +522,30 @@ func main() {
 
 	fmt.Println("Execution time: ", Yellow, after-before, "ms", Reset)
 
+}
+
+// parseNumericArg converts a positional cli argument that looks like a number, like the ts cli does
+func parseNumericArg(arg string) (any, bool) {
+	if arg == "" {
+		return nil, false
+	}
+	if isDigitsOnly(arg) {
+		if asInt, err := strconv.ParseInt(arg, 10, 64); err == nil {
+			return asInt, true
+		}
+		return nil, false
+	}
+	if asFloat, err := strconv.ParseFloat(arg, 64); err == nil {
+		return asFloat, true
+	}
+	return nil, false
+}
+
+func isDigitsOnly(arg string) bool {
+	for _, c := range arg {
+		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return true
 }

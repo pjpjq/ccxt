@@ -85,6 +85,7 @@
 * [setContractLeverage](#setcontractleverage)
 * [fetchFundingInterval](#fetchfundinginterval)
 * [fetchFundingRate](#fetchfundingrate)
+* [fetchFundingRates](#fetchfundingrates)
 * [fetchFundingRateHistory](#fetchfundingratehistory)
 * [fetchFundingHistory](#fetchfundinghistory)
 * [fetchPosition](#fetchposition)
@@ -92,6 +93,7 @@
 * [fetchPositionsHistory](#fetchpositionshistory)
 * [cancelOrders](#cancelorders)
 * [addMargin](#addmargin)
+* [reduceMargin](#reducemargin)
 * [fetchMarginMode](#fetchmarginmode)
 * [setMarginMode](#setmarginmode)
 * [setPositionMode](#setpositionmode)
@@ -123,6 +125,10 @@
 * [watchBalance](#watchbalance)
 * [watchPosition](#watchposition)
 * [watchPositions](#watchpositions)
+* [watchFundingRate](#watchfundingrate)
+* [unWatchFundingRate](#unwatchfundingrate)
+* [watchMarkPrice](#watchmarkprice)
+* [unWatchMarkPrice](#unwatchmarkprice)
 
 <a name="fetchTime" id="fetchtime"></a>
 
@@ -210,7 +216,7 @@ loads the migration status for the account (hf or not)
 **Kind**: instance method of [<code>kucoin</code>](#kucoin)  
 **Returns**: <code>any</code> - ignore
 
-**See**: https://www.kucoin.com/docs/rest/spot-trading/spot-hf-trade-pro-account/get-user-type  
+**See**: https://www.kucoin.com/docs-new/rest/account-info/account-funding/get-account-type-spot  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -276,7 +282,7 @@ kucoin.fetchAccounts (params?)
 **Kind**: instance method of [<code>kucoin</code>](#kucoin)  
 **Returns**: <code>object</code> - a [fee structure](https://docs.ccxt.com/?id=fee-structure)
 
-**See**: https://docs.kucoin.com/#get-withdrawal-quotas  
+**See**: https://www.kucoin.com/docs-new/rest/account-info/withdrawals/get-withdrawal-quotas  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -521,7 +527,7 @@ kucoin.fetchContractDepositAddress (code, params?)
 fetch the deposit address for a currency associated with this account
 
 **Kind**: instance method of [<code>kucoin</code>](#kucoin)  
-**Returns**: <code>object</code> - an array of [address structures](https://docs.ccxt.com/?id=address-structure)
+**Returns**: <code>object</code> - a dictionary of [address structures](https://docs.ccxt.com/?id=address-structure) indexed by the network
 
 **See**
 
@@ -547,22 +553,22 @@ kucoin.fetchDepositAddressesByNetwork (code, params?)
 fetches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>kucoin</code>](#kucoin)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**
 
 - https://www.kucoin.com/docs-new/rest/spot-trading/market-data/get-part-orderbook
 - https://www.kucoin.com/docs-new/rest/spot-trading/market-data/get-full-orderbook
 - https://www.kucoin.com/docs-new/rest/futures-trading/market-data/get-part-orderbook
-- https://www.kucoin.com/docs-new/rest/ua/get-orderbook
+- https://www.kucoin.com/docs-new/v2/rest/ua/get-orderbook
 
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
 | symbol | <code>string</code> | Yes | unified symbol of the market to fetch the order book for |
-| limit | <code>int</code> | No | the maximum amount of order book entries to return |
+| limit | <code>int</code> | No | the maximum amount of order book entries to return, for uta any depth is accepted and the full book is returned when omitted |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
-| params.uta | <code>boolean</code> | No | set to true for the unified trading account (uta), defaults to false |
+| params.uta | <code>boolean</code> | No | set to true for the unified trading account (uta), defaults to false, the uta orderbook endpoint is public |
 
 
 ```javascript
@@ -1089,7 +1095,7 @@ cancel all open orders
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
-| symbol | <code>string</code> | Yes | unified market symbol, only orders in the market of this symbol are cancelled when symbol is not undefined |
+| symbol | <code>string</code> | No | unified market symbol, only orders in the market of this symbol are cancelled when symbol is not undefined |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 | params.type | <code>string</code> | No | 'spot' or 'swap', used if symbol is not provided (default is 'spot') |
 | params.marginMode | <code>string</code> | No | *spot only* 'cross' or 'isolated' |
@@ -1097,7 +1103,7 @@ cancel all open orders
 
 
 ```javascript
-kucoin.cancelAllOrders (symbol, params?)
+kucoin.cancelAllOrders (symbol?, params?)
 ```
 
 
@@ -1541,7 +1547,7 @@ fetch all the trades made from a single order
 
 **See**
 
-- https://docs.kucoin.com/#list-fills
+- https://www.kucoin.com/docs-new/rest/spot-trading/orders/get-trade-history
 - https://www.kucoin.com/docs-new/rest/futures-trading/orders/get-trade-history
 - https://www.kucoin.com/docs-new/rest/margin-trading/orders/get-trade-history
 - https://www.kucoin.com/docs-new/rest/ua/get-trade-history
@@ -1748,12 +1754,12 @@ make a withdrawal
 | code | <code>string</code> | Yes | unified currency code |
 | amount | <code>float</code> | Yes | the amount to withdraw |
 | address | <code>string</code> | Yes | the address to withdraw to |
-| tag | <code>string</code> | Yes |  |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.tag | <code>string</code> | No | memo / destination tag, required for currencies in options['withdrawTagRequiredCurrencies'] |
 
 
 ```javascript
-kucoin.withdraw (code, amount, address, tag, params?)
+kucoin.withdraw (code, amount, address, params?)
 ```
 
 
@@ -1768,8 +1774,7 @@ fetch all deposits made to an account
 **See**
 
 - https://www.kucoin.com/docs-new/rest/account-info/deposit/get-deposit-history
-- https://www.kucoin.com/docs/rest/funding/deposit/get-deposit-list
-- https://www.kucoin.com/docs/rest/funding/deposit/get-v1-historical-deposits-list
+- https://www.kucoin.com/docs-new/abandoned-endpoints/account-funding/get-deposit-history-old
 
 
 | Param | Type | Required | Description |
@@ -1821,8 +1826,7 @@ fetch all withdrawals made from an account
 **See**
 
 - https://www.kucoin.com/docs-new/rest/account-info/withdrawals/get-withdrawal-history
-- https://www.kucoin.com/docs/rest/funding/withdrawals/get-withdrawals-list
-- https://www.kucoin.com/docs/rest/funding/withdrawals/get-v1-historical-withdrawals-list
+- https://www.kucoin.com/docs-new/abandoned-endpoints/account-funding/get-withdrawal-history-old
 
 
 | Param | Type | Required | Description |
@@ -2260,7 +2264,7 @@ fetch deposit and withdraw fees - *IMPORTANT* use fetchDepositWithdrawFee to get
 **Kind**: instance method of [<code>kucoin</code>](#kucoin)  
 **Returns**: <code>object</code> - a list of [fee structures](https://docs.ccxt.com/?id=fee-structure)
 
-**See**: https://docs.kucoin.com/#get-currencies  
+**See**: https://www.kucoin.com/docs-new/rest/spot-trading/market-data/get-all-currencies  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2400,6 +2404,29 @@ fetch the current funding rate
 
 ```javascript
 kucoin.fetchFundingRate (symbol, params?)
+```
+
+
+<a name="fetchFundingRates" id="fetchfundingrates"></a>
+
+### fetchFundingRates{docsify-ignore}
+fetch the current funding rates for multiple markets
+
+**Kind**: instance method of [<code>kucoin</code>](#kucoin)  
+**Returns**: <code>object</code> - a dictionary of [funding rate structures](https://docs.ccxt.com/?id=funding-rate-structure), indexed by market symbols
+
+**See**: https://www.kucoin.com/docs-new/v2/rest/ua/get-current-funding  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| symbols | <code>Array&lt;string&gt;</code> | No | unified market symbols, all markets are returned if not assigned |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.productType | <code>string</code> | No | filter by USDT-FUTURES, USDC-FUTURES or COIN-FUTURES |
+| params.symbol | <code>string</code> | No | exchange-specific contract id (e.g. XBTUSDTM), overrides productType when provided |
+
+
+```javascript
+kucoin.fetchFundingRates (symbols?, params?)
 ```
 
 
@@ -2595,6 +2622,29 @@ kucoin.addMargin (symbol, amount, params?)
 ```
 
 
+<a name="reduceMargin" id="reducemargin"></a>
+
+### reduceMargin{docsify-ignore}
+remove margin from a position
+
+**Kind**: instance method of [<code>kucoin</code>](#kucoin)  
+**Returns**: <code>object</code> - a [margin structure](https://docs.ccxt.com/?id=margin-structure)
+
+**See**: https://www.kucoin.com/docs-new/rest/futures-trading/positions/remove-isolated-margin  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| symbol | <code>string</code> | Yes | unified market symbol |
+| amount | <code>float</code> | Yes | the amount of margin to remove |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.positionSide | <code>string</code> | No | *required for hedged position* 'BOTH', 'LONG' or 'SHORT' (default is 'BOTH') |
+
+
+```javascript
+kucoin.reduceMargin (symbol, amount, params?)
+```
+
+
 <a name="fetchMarginMode" id="fetchmarginmode"></a>
 
 ### fetchMarginMode{docsify-ignore}
@@ -2651,7 +2701,7 @@ set hedged to true or false for a market
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
 | hedged | <code>bool</code> | Yes | set to true to use two way position |
-| symbol | <code>string</code> | No | not used by bybit setPositionMode () |
+| symbol | <code>string</code> | No | not used by setPositionMode () |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 
 
@@ -2699,7 +2749,7 @@ closes open positions for a market
 | --- | --- | --- | --- |
 | symbol | <code>string</code> | Yes | Unified CCXT market symbol |
 | side | <code>string</code> | Yes | not used by kucoin closePositions |
-| params | <code>object</code> | No | extra parameters specific to the okx api endpoint |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 | params.clientOrderId | <code>string</code> | No | client order id of the order |
 
 
@@ -2806,7 +2856,7 @@ returns true or false so the user can check if unified account is enabled
 **Kind**: instance method of [<code>kucoin</code>](#kucoin)  
 **Returns**: <code>boolean</code> - true if unified account is enabled, false otherwise
 
-**See**: https://www.kucoin.com/docs-new/rest/ua/get-account-mode  
+**See**: https://www.kucoin.com/docs-new/v2/rest/ua/get-account-mode  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -3144,7 +3194,7 @@ kucoin.unWatchTrades (symbol, params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>kucoin</code>](#kucoin)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**
 
@@ -3177,14 +3227,17 @@ kucoin.watchOrderBook (symbol, limit?, params?)
 unWatches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>kucoin</code>](#kucoin)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**
 
-- https://www.kucoin.com/docs/websocket/spot-trading/public-channels/level1-bbo-market-data
-- https://www.kucoin.com/docs/websocket/spot-trading/public-channels/level2-market-data
-- https://www.kucoin.com/docs/websocket/spot-trading/public-channels/level2-5-best-ask-bid-orders
-- https://www.kucoin.com/docs/websocket/spot-trading/public-channels/level2-50-best-ask-bid-orders
+- https://www.kucoin.com/docs-new/3470069w0 // spot level 5
+- https://www.kucoin.com/docs-new/3470070w0 // spot level 50
+- https://www.kucoin.com/docs-new/3470068w0 // spot incremental
+- https://www.kucoin.com/docs-new/3470083w0 // futures level 5
+- https://www.kucoin.com/docs-new/3470097w0 // futures level 50
+- https://www.kucoin.com/docs-new/3470082w0 // futures incremental
+- https://www.kucoin.com/docs-new/3470221w0 // uta
 
 
 | Param | Type | Required | Description |
@@ -3206,7 +3259,7 @@ kucoin.unWatchOrderBook (symbol, params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>kucoin</code>](#kucoin)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**
 
@@ -3237,7 +3290,7 @@ kucoin.watchOrderBookForSymbols (symbols, limit?, params?)
 unWatches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>kucoin</code>](#kucoin)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**
 
@@ -3393,5 +3446,89 @@ watch all open positions
 
 ```javascript
 kucoin.watchPositions (symbols?, since?, limit?, params)
+```
+
+
+<a name="watchFundingRate" id="watchfundingrate"></a>
+
+### watchFundingRate{docsify-ignore}
+watch the current funding rate
+
+**Kind**: instance method of [<code>kucoin</code>](#kucoin)  
+**Returns**: <code>object</code> - a [funding rate structure](https://docs.ccxt.com/?id=funding-rate-structure)
+
+**See**: https://www.kucoin.com/docs-new/3470270w0  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| symbol | <code>string</code> | Yes | unified market symbol |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+kucoin.watchFundingRate (symbol, params?)
+```
+
+
+<a name="unWatchFundingRate" id="unwatchfundingrate"></a>
+
+### unWatchFundingRate{docsify-ignore}
+unWatches the current funding rate for a symbol
+
+**Kind**: instance method of [<code>kucoin</code>](#kucoin)  
+**Returns**: <code>object</code> - a [funding rate structure](https://docs.ccxt.com/?id=funding-rate-structure)
+
+**See**: https://www.kucoin.com/docs-new/3470270w0  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| symbol | <code>string</code> | Yes | unified symbol of the market |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+kucoin.unWatchFundingRate (symbol, params?)
+```
+
+
+<a name="watchMarkPrice" id="watchmarkprice"></a>
+
+### watchMarkPrice{docsify-ignore}
+watches a mark price for a specific market
+
+**Kind**: instance method of [<code>kucoin</code>](#kucoin)  
+**Returns**: <code>object</code> - a [ticker structure](https://docs.ccxt.com/?id=ticker-structure)
+
+**See**: https://www.kucoin.com/docs-new/3470272w0  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| symbol | <code>string</code> | Yes | unified symbol of the market to fetch the ticker for |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+kucoin.watchMarkPrice (symbol, params?)
+```
+
+
+<a name="unWatchMarkPrice" id="unwatchmarkprice"></a>
+
+### unWatchMarkPrice{docsify-ignore}
+unWatches a mark price for a specific market
+
+**Kind**: instance method of [<code>kucoin</code>](#kucoin)  
+**Returns**: <code>object</code> - a [ticker structure](https://docs.ccxt.com/?id=ticker-structure)
+
+**See**: https://www.kucoin.com/docs-new/3470272w0  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| symbol | <code>string</code> | Yes | unified symbol of the market to fetch the ticker for |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+kucoin.unWatchMarkPrice (symbol, params?)
 ```
 

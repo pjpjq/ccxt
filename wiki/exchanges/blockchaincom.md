@@ -59,7 +59,7 @@ blockchaincom.fetchMarkets (params?)
 fetches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>blockchaincom</code>](#blockchaincom)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://api.blockchain.com/v3/#getl3orderbook  
 
@@ -198,12 +198,12 @@ cancel all open orders
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
-| symbol | <code>string</code> | Yes | unified market symbol of the market to cancel orders in, all markets are used if undefined, default is undefined |
+| symbol | <code>string</code> | No | unified market symbol of the market to cancel orders in, all markets are used if undefined, default is undefined |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 
 
 ```javascript
-blockchaincom.cancelAllOrders (symbol, params?)
+blockchaincom.cancelAllOrders (symbol?, params?)
 ```
 
 
@@ -355,12 +355,12 @@ make a withdrawal
 | code | <code>string</code> | Yes | unified currency code |
 | amount | <code>float</code> | Yes | the amount to withdraw |
 | address | <code>string</code> | Yes | the address to withdraw to |
-| tag | <code>string</code> | Yes |  |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.tag | <code>string</code> | No | memo / destination tag, required for currencies in options['withdrawTagRequiredCurrencies'] |
 
 
 ```javascript
-blockchaincom.withdraw (code, amount, address, tag, params?)
+blockchaincom.withdraw (code, amount, address, params?)
 ```
 
 
@@ -445,7 +445,7 @@ fetch information on a deposit
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
 | id | <code>string</code> | Yes | deposit id |
-| code | <code>string</code> | Yes | not used by blockchaincom fetchDeposit () |
+| code | <code>string</code> | Yes | not used by fetchDeposit () |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 
 
@@ -613,7 +613,7 @@ blockchaincom.fetchOrders (symbol, since?, limit?, params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>blockchaincom</code>](#blockchaincom)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://exchange.blockchain.com/api/#l2-order-book  
 

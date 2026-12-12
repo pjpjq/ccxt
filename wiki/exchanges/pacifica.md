@@ -36,12 +36,22 @@
 * [setLeverage](#setleverage)
 * [withdraw](#withdraw)
 * [fetchTradingFee](#fetchtradingfee)
+* [fetchTradingFees](#fetchtradingfees)
 * [fetchOpenInterests](#fetchopeninterests)
 * [fetchOpenInterest](#fetchopeninterest)
 * [fetchLedger](#fetchledger)
+* [fetchDeposits](#fetchdeposits)
+* [fetchWithdrawals](#fetchwithdrawals)
 * [fetchFundingHistory](#fetchfundinghistory)
 * [transfer](#transfer)
 * [createSubAccount](#createsubaccount)
+* [bindAgentWallet](#bindagentwallet)
+* [createApiKey](#createapikey)
+* [revokeApiKey](#revokeapikey)
+* [fetchApiKeys](#fetchapikeys)
+* [approveBuilderCode](#approvebuildercode)
+* [fetchBuilderApprovals](#fetchbuilderapprovals)
+* [revokeBuilderCode](#revokebuildercode)
 * [createOrderWs](#createorderws)
 * [editOrderWs](#editorderws)
 * [cancelOrdersWs](#cancelordersws)
@@ -67,8 +77,9 @@
 retrieves data on all markets for pacifica
 
 **Kind**: instance method of [<code>pacifica</code>](#pacifica)  
-**Returns**: <code>Array&lt;object&gt;</code> - an array of objects representing market data
+**Returns**: <code>Array&lt;object&gt;</code> - an array of [market structures](https://docs.ccxt.com/#/?id=market-structure)
 
+**See**: https://docs.pacifica.fi/api-documentation/api/rest-api/markets/get-market-info  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -129,6 +140,7 @@ fetch the set leverage for a market
 **Kind**: instance method of [<code>pacifica</code>](#pacifica)  
 **Returns**: <code>object</code> - a [leverage structure](https://docs.ccxt.com/?id=leverage-structure)
 
+**See**: https://docs.pacifica.fi/api-documentation/api/rest-api/account/get-account-settings  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -171,6 +183,7 @@ fetches the margin mode of the trading pair
 **Kind**: instance method of [<code>pacifica</code>](#pacifica)  
 **Returns**: <code>object</code> - a [margin mode structure](https://docs.ccxt.com/?id=margin-mode-structure)
 
+**See**: https://docs.pacifica.fi/api-documentation/api/rest-api/account/get-account-settings  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -190,7 +203,7 @@ pacifica.fetchMarginMode (symbol, params?)
 fetches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>pacifica</code>](#pacifica)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://docs.pacifica.fi/api-documentation/api/rest-api/markets/get-orderbook  
 
@@ -215,6 +228,7 @@ retrieves data on all swap markets for pacifica
 **Kind**: instance method of [<code>pacifica</code>](#pacifica)  
 **Returns**: <code>Array&lt;object&gt;</code> - an array of objects representing market data
 
+**See**: https://docs.pacifica.fi/api-documentation/api/rest-api/markets/get-prices  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -240,7 +254,7 @@ fetches historical candlestick data containing the open, high, low, and close pr
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
 | symbol | <code>string</code> | Yes | unified symbol of the market to fetch OHLCV data for |
-| timeframe | <code>string</code> | Yes | the length of time each candle represents, support '1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '8h', '12h', '1d' |
+| timeframe | <code>string</code> | Yes | the length of time each candle represents, support '1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '8h', '12h', '1d', '1w', '1M' |
 | since | <code>int</code> | No | timestamp in ms of the earliest candle to fetch |
 | limit | <code>int</code> | No | the maximum amount of candles to fetch |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
@@ -332,6 +346,7 @@ create a trade order
 | params.takeProfitPrice | <code>float</code> | No | the price that a take profit order is triggered at (optional provide takeProfitCloid) |
 | params.timeInForce | <code>string</code> | No | "GTC", "IOC", or "PO" or "ALO" or "PO_TOB" (or "TOB" - PO by top of book) |
 | params.reduceOnly | <code>boolean</code> | No | Ensures that the executed order does not flip the opened position. |
+| params.slippage | <code>string</code> | No | the slippage for market orders in percent, defaults to options.defaultSlippage (0.5) |
 | params.clientOrderId | <code>string</code> | No | client order id, (optional uuid v4 e.g.: f47ac10b-58cc-4372-a567-0e02b2c3d479) |
 | params.expiryWindow | <code>int</code> | No | time to live in milliseconds |
 
@@ -398,14 +413,14 @@ cancel all open orders in a market
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
-| symbol | <code>string</code> | Yes | (optional) unified market symbol of the market to cancel orders in. |
+| symbol | <code>string</code> | No | (optional) unified market symbol of the market to cancel orders in. |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 | params.excludeReduceOnly | <code>boolean</code> | No | whether to exclude reduce-only orders |
 | params.expiryWindow | <code>int</code> | No | time to live in milliseconds |
 
 
 ```javascript
-pacifica.cancelAllOrders (symbol, params?)
+pacifica.cancelAllOrders (symbol?, params?)
 ```
 
 
@@ -520,6 +535,7 @@ fetch all unfilled currently closed orders
 **Kind**: instance method of [<code>pacifica</code>](#pacifica)  
 **Returns**: <code>Array&lt;Order&gt;</code> - a list of [order structures](https://docs.ccxt.com/?id=order-structure)
 
+**See**: https://docs.pacifica.fi/api-documentation/api/rest-api/orders/get-order-history  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -543,6 +559,7 @@ fetch all canceled orders
 **Kind**: instance method of [<code>pacifica</code>](#pacifica)  
 **Returns**: <code>Array&lt;Order&gt;</code> - a list of [order structures](https://docs.ccxt.com/?id=order-structure)
 
+**See**: https://docs.pacifica.fi/api-documentation/api/rest-api/orders/get-order-history  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -566,6 +583,7 @@ fetch all closed and canceled orders
 **Kind**: instance method of [<code>pacifica</code>](#pacifica)  
 **Returns**: <code>Array&lt;Order&gt;</code> - a list of [order structures](https://docs.ccxt.com/?id=order-structure)
 
+**See**: https://docs.pacifica.fi/api-documentation/api/rest-api/orders/get-order-history  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -757,14 +775,14 @@ make a withdrawal (only support native USDC)
 | --- | --- | --- | --- |
 | code | <code>string</code> | Yes | unified currency code |
 | amount | <code>float</code> | Yes | the amount to withdraw |
-| address | <code>string</code> | Yes | the address to withdraw to |
-| tag | <code>string</code> | Yes |  |
+| address | <code>string</code> | Yes | validated but not sent, funds go to the account wallet |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.tag | <code>string</code> | No | memo / destination tag, required for currencies in options['withdrawTagRequiredCurrencies'] |
 | params.expiryWindow | <code>int</code> | No | time to live in milliseconds |
 
 
 ```javascript
-pacifica.withdraw (code, amount, address, tag, params?)
+pacifica.withdraw (code, amount, address, params?)
 ```
 
 
@@ -790,6 +808,27 @@ pacifica.fetchTradingFee (symbol, params?)
 ```
 
 
+<a name="fetchTradingFees" id="fetchtradingfees"></a>
+
+### fetchTradingFees{docsify-ignore}
+fetch the trading fees for multiple markets, the account fee level applies to every market
+
+**Kind**: instance method of [<code>pacifica</code>](#pacifica)  
+**Returns**: <code>object</code> - a dictionary of [fee structures](https://docs.ccxt.com/?id=fee-structure) indexed by market symbols
+
+**See**: https://docs.pacifica.fi/api-documentation/api/rest-api/account/get-account-info  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.account | <code>string</code> | No | will default to walletAddress if not provided |
+
+
+```javascript
+pacifica.fetchTradingFees (params?)
+```
+
+
 <a name="fetchOpenInterests" id="fetchopeninterests"></a>
 
 ### fetchOpenInterests{docsify-ignore}
@@ -798,6 +837,7 @@ Retrieves the open interest for a list of symbols
 **Kind**: instance method of [<code>pacifica</code>](#pacifica)  
 **Returns**: <code>object</code> - an open interest structure[https://docs.ccxt.com/?id=open-interest-structure](https://docs.ccxt.com/?id=open-interest-structure)
 
+**See**: https://docs.pacifica.fi/api-documentation/api/rest-api/markets/get-prices  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -818,6 +858,7 @@ retrieves the open interest of a contract trading pair
 **Kind**: instance method of [<code>pacifica</code>](#pacifica)  
 **Returns**: <code>object</code> - an [open interest structure](https://docs.ccxt.com/?id=open-interest-structure)
 
+**See**: https://docs.pacifica.fi/api-documentation/api/rest-api/markets/get-prices  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -856,6 +897,54 @@ pacifica.fetchLedger (code?, since?, limit?, params?)
 ```
 
 
+<a name="fetchDeposits" id="fetchdeposits"></a>
+
+### fetchDeposits{docsify-ignore}
+fetch all USDC deposits made to an account, spot asset deposits are not included
+
+**Kind**: instance method of [<code>pacifica</code>](#pacifica)  
+**Returns**: <code>Array&lt;object&gt;</code> - a list of [transaction structures](https://docs.ccxt.com/?id=transaction-structure)
+
+**See**: https://docs.pacifica.fi/api-documentation/api/rest-api/account/get-account-balance-history  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| code | <code>string</code> | No | unified currency code |
+| since | <code>int</code> | No | the earliest time in ms to fetch deposits for |
+| limit | <code>int</code> | No | the maximum number of deposits structures to retrieve |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.account | <code>string</code> | No | will default to walletAddress if not provided |
+
+
+```javascript
+pacifica.fetchDeposits (code?, since?, limit?, params?)
+```
+
+
+<a name="fetchWithdrawals" id="fetchwithdrawals"></a>
+
+### fetchWithdrawals{docsify-ignore}
+fetch all USDC withdrawals made from an account, spot asset withdrawals are not included
+
+**Kind**: instance method of [<code>pacifica</code>](#pacifica)  
+**Returns**: <code>Array&lt;object&gt;</code> - a list of [transaction structures](https://docs.ccxt.com/?id=transaction-structure)
+
+**See**: https://docs.pacifica.fi/api-documentation/api/rest-api/account/get-account-balance-history  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| code | <code>string</code> | No | unified currency code |
+| since | <code>int</code> | No | the earliest time in ms to fetch withdrawals for |
+| limit | <code>int</code> | No | the maximum number of withdrawals structures to retrieve |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.account | <code>string</code> | No | will default to walletAddress if not provided |
+
+
+```javascript
+pacifica.fetchWithdrawals (code?, since?, limit?, params?)
+```
+
+
 <a name="fetchFundingHistory" id="fetchfundinghistory"></a>
 
 ### fetchFundingHistory{docsify-ignore}
@@ -864,6 +953,7 @@ fetch the history of funding payments paid and received on this account
 **Kind**: instance method of [<code>pacifica</code>](#pacifica)  
 **Returns**: <code>object</code> - a [funding history structure](https://docs.ccxt.com/?id=funding-history-structure)
 
+**See**: https://docs.pacifica.fi/api-documentation/api/rest-api/account/get-funding-history  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -895,8 +985,8 @@ transfer currency internally between wallets on the same account
 | --- | --- | --- | --- |
 | code | <code>string</code> | Yes | unified currency code |
 | amount | <code>float</code> | Yes | amount to transfer |
-| fromAccount | <code>string</code> | Yes | account to transfer from *spot, swap* |
-| toAccount | <code>string</code> | Yes | account to transfer to *swap, spot or address* |
+| fromAccount | <code>string</code> | Yes | not used, funds are always sent from the account wallet, the origin address |
+| toAccount | <code>string</code> | Yes | the address of the subaccount or main account to transfer to |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 | params.expiryWindow | <code>int</code> | No | time to live in milliseconds |
 
@@ -909,11 +999,12 @@ pacifica.transfer (code, amount, fromAccount, toAccount, params?)
 <a name="createSubAccount" id="createsubaccount"></a>
 
 ### createSubAccount{docsify-ignore}
-creates a sub-account under the main account
+creates a sub-account under the main account, privateKey must be the main account key, the exchange rejects agent-signed requests (an agent_wallet header with a main-key signature is accepted)
 
 **Kind**: instance method of [<code>pacifica</code>](#pacifica)  
 **Returns**: <code>object</code> - a response object
 
+**See**: https://docs.pacifica.fi/api-documentation/api/rest-api/subaccounts/create-subaccount  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -926,6 +1017,148 @@ creates a sub-account under the main account
 
 ```javascript
 pacifica.createSubAccount (name, params?)
+```
+
+
+<a name="bindAgentWallet" id="bindagentwallet"></a>
+
+### bindAgentWallet{docsify-ignore}
+binds an agent wallet that can sign trading actions for the account
+
+**Kind**: instance method of [<code>pacifica</code>](#pacifica)  
+**Returns**: <code>object</code> - the api result
+
+**See**: https://docs.pacifica.fi/api-documentation/api/signing/api-agent-keys  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| agentAddress | <code>string</code> | Yes | the public key of the agent wallet |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+pacifica.bindAgentWallet (agentAddress, params?)
+```
+
+
+<a name="createApiKey" id="createapikey"></a>
+
+### createApiKey{docsify-ignore}
+creates an api key for the account
+
+**Kind**: instance method of [<code>pacifica</code>](#pacifica)  
+**Returns**: <code>object</code> - the api result
+
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+pacifica.createApiKey (params?)
+```
+
+
+<a name="revokeApiKey" id="revokeapikey"></a>
+
+### revokeApiKey{docsify-ignore}
+revokes an api key of the account
+
+**Kind**: instance method of [<code>pacifica</code>](#pacifica)  
+**Returns**: <code>object</code> - the api result
+
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| apiKey | <code>string</code> | Yes | the api key to revoke |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+pacifica.revokeApiKey (apiKey, params?)
+```
+
+
+<a name="fetchApiKeys" id="fetchapikeys"></a>
+
+### fetchApiKeys{docsify-ignore}
+fetches the api keys of the account
+
+**Kind**: instance method of [<code>pacifica</code>](#pacifica)  
+**Returns**: <code>object</code> - the api result
+
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+pacifica.fetchApiKeys (params?)
+```
+
+
+<a name="approveBuilderCode" id="approvebuildercode"></a>
+
+### approveBuilderCode{docsify-ignore}
+approves a builder code to charge fees on the account orders
+
+**Kind**: instance method of [<code>pacifica</code>](#pacifica)  
+**Returns**: <code>object</code> - the api result
+
+**See**: https://docs.pacifica.fi/programs/builder-program  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| builderCode | <code>string</code> | Yes | the builder code to approve |
+| maxFeeRate | <code>string</code> | Yes | the maximum fee rate the builder may charge |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+pacifica.approveBuilderCode (builderCode, maxFeeRate, params?)
+```
+
+
+<a name="fetchBuilderApprovals" id="fetchbuilderapprovals"></a>
+
+### fetchBuilderApprovals{docsify-ignore}
+fetches the builder codes approved by an account
+
+**Kind**: instance method of [<code>pacifica</code>](#pacifica)  
+**Returns**: <code>Array&lt;object&gt;</code> - the api result
+
+**See**: https://docs.pacifica.fi/programs/builder-program  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| address | <code>string</code> | the account address |
+
+
+```javascript
+pacifica.fetchBuilderApprovals (address)
+```
+
+
+<a name="revokeBuilderCode" id="revokebuildercode"></a>
+
+### revokeBuilderCode{docsify-ignore}
+revokes a previously approved builder code
+
+**Kind**: instance method of [<code>pacifica</code>](#pacifica)  
+**Returns**: <code>object</code> - the api result
+
+**See**: https://docs.pacifica.fi/programs/builder-program  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| builderCode | <code>string</code> | Yes | the builder code to revoke |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+pacifica.revokeBuilderCode (builderCode, params?)
 ```
 
 
@@ -1085,7 +1318,7 @@ pacifica.cancelAllOrdersWs (symbol, params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>pacifica</code>](#pacifica)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://docs.pacifica.fi/api-documentation/api/websocket/subscriptions/orderbook  
 
@@ -1108,7 +1341,7 @@ pacifica.watchOrderBook (symbol, limit?, params?)
 unWatches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>pacifica</code>](#pacifica)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://docs.pacifica.fi/api-documentation/api/websocket/subscriptions/orderbook  
 

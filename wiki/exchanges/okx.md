@@ -25,6 +25,7 @@
 * [createOrder](#createorder)
 * [createOrders](#createorders)
 * [editOrder](#editorder)
+* [editOrders](#editorders)
 * [cancelOrder](#cancelorder)
 * [cancelOrders](#cancelorders)
 * [cancelOrdersForSymbols](#cancelordersforsymbols)
@@ -48,6 +49,7 @@
 * [fetchPositions](#fetchpositions)
 * [fetchPositionsForSymbol](#fetchpositionsforsymbol)
 * [transfer](#transfer)
+* [fetchTransfer](#fetchtransfer)
 * [fetchTransfers](#fetchtransfers)
 * [fetchFundingInterval](#fetchfundinginterval)
 * [fetchFundingRate](#fetchfundingrate)
@@ -72,6 +74,7 @@
 * [fetchOpenInterestHistory](#fetchopeninteresthistory)
 * [fetchDepositWithdrawFees](#fetchdepositwithdrawfees)
 * [fetchSettlementHistory](#fetchsettlementhistory)
+* [fetchMySettlementHistory](#fetchmysettlementhistory)
 * [fetchUnderlyingAssets](#fetchunderlyingassets)
 * [fetchGreeks](#fetchgreeks)
 * [fetchAllGreeks](#fetchallgreeks)
@@ -97,6 +100,8 @@
 * [watchTickers](#watchtickers)
 * [watchMarkPrice](#watchmarkprice)
 * [watchMarkPrices](#watchmarkprices)
+* [unWatchMarkPrice](#unwatchmarkprice)
+* [unWatchMarkPrices](#unwatchmarkprices)
 * [unWatchTickers](#unwatchtickers)
 * [watchBidsAsks](#watchbidsasks)
 * [watchLiquidationsForSymbols](#watchliquidationsforsymbols)
@@ -225,9 +230,14 @@ okx.fetchCurrencies (params?)
 fetches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>okx</code>](#okx)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
-**See**: https://www.okx.com/docs-v5/en/#order-book-trading-market-data-get-order-book  
+**See**
+
+- https://www.okx.com/docs-v5/en/#order-book-trading-market-data-get-order-book
+- https://www.okx.com/docs-v5/en/#order-book-trading-market-data-get-full-order-book
+- https://www.okx.com/docs-v5/en/#order-book-trading-market-data-get-rpi-order-book
+
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -235,6 +245,7 @@ fetches information on open orders with bid (buy) and ask (sell) prices, volumes
 | limit | <code>int</code> | No | the maximum amount of order book entries to return |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 | params.method | <code>string</code> | No | 'publicGetMarketBooksFull' or 'publicGetMarketBooks' default is 'publicGetMarketBooks' |
+| params.rpi | <code>bool</code> | No | set to true to use the RPI order book, which consolidates organic and retail-price-improvement liquidity, capped at 400 entries |
 
 
 ```javascript
@@ -337,6 +348,7 @@ get the list of most recent trades for a particular symbol
 **See**
 
 - https://www.okx.com/docs-v5/en/#rest-api-market-data-get-trades
+- https://www.okx.com/docs-v5/en/#rest-api-market-data-get-trades-history
 - https://www.okx.com/docs-v5/en/#rest-api-public-data-get-option-trades
 
 
@@ -408,6 +420,7 @@ fetches historical funding rate prices
 | since | <code>int</code> | No | timestamp in ms of the earliest funding rate to fetch |
 | limit | <code>int</code> | No | the maximum amount of [funding rate structures](https://docs.ccxt.com/?id=funding-rate-history-structure) to fetch |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.until | <code>int</code> | No | timestamp in ms of the latest funding rate |
 | params.paginate | <code>boolean</code> | No | default false, when true will automatically paginate by calling this endpoint multiple times. See in the docs all the [availble parameters](https://github.com/ccxt/ccxt/wiki/Manual#pagination-params) |
 
 
@@ -524,7 +537,7 @@ create a trade order
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
 | symbol | <code>string</code> | Yes | unified symbol of the market to create an order in |
-| type | <code>string</code> | Yes | 'market' or 'limit' |
+| type | <code>string</code> | Yes | 'market' or 'limit', or 'rpi' for a retail price improvement maker order |
 | side | <code>string</code> | Yes | 'buy' or 'sell' |
 | amount | <code>float</code> | Yes | how much of currency you want to trade in units of base currency |
 | price | <code>float</code> | No | the price at which the order is to be fulfilled, in units of the quote currency, ignored in market orders |
@@ -544,6 +557,9 @@ create a trade order
 | params.tpOrdKind | <code>string</code> | No | 'condition' or 'limit', the default is 'condition' |
 | params.hedged | <code>bool</code> | No | *swap and future only* true for hedged mode, false for one way mode |
 | params.marginMode | <code>string</code> | No | 'cross' or 'isolated', the default is 'cross' |
+| params.rpiTakerAccess | <code>bool</code> | No | true to let a taker order match against retail price improvement liquidity |
+| params.rpiPxRound | <code>bool</code> | No | *rpi orders only* true to round the price outward to the nearest placeable non-crossing level |
+| params.selfTradePrevention | <code>string</code> | No | set unified value for stp, EXPIRE_MAKER, EXPIRE_TAKER or EXPIRE_BOTH, other values are forwarded as-is, NONE is not supported, not supported for algo orders, and EXPIRE_BOTH is not supported for fok orders |
 
 
 ```javascript
@@ -615,6 +631,27 @@ edit a trade order
 
 ```javascript
 okx.editOrder (id, symbol, type, side, amount, price?, params?)
+```
+
+
+<a name="editOrders" id="editorders"></a>
+
+### editOrders{docsify-ignore}
+edit a list of trade orders
+
+**Kind**: instance method of [<code>okx</code>](#okx)  
+**Returns**: <code>Array&lt;object&gt;</code> - a list of [order structures](https://docs.ccxt.com/?id=order-structure)
+
+**See**: https://www.okx.com/docs-v5/en/#order-book-trading-trade-post-amend-multiple-orders  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| orders | <code>Array</code> | Yes | list of orders to edit, each object should contain the parameters required by editOrder, namely id, symbol, type, side, amount, price and params |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+okx.editOrders (orders, params?)
 ```
 
 
@@ -770,7 +807,7 @@ fetch all unfilled currently open orders
 | limit | <code>int</code> | No | the maximum number of  open orders structures to retrieve |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 | params.trigger | <code>bool</code> | No | True if fetching trigger or conditional orders |
-| params.ordType | <code>string</code> | No | "conditional", "oco", "trigger", "move_order_stop", "iceberg", or "twap" |
+| params.ordType | <code>string</code> | No | market, limit, post_only, fok, ioc and stop orders: conditional, oco, trigger, move_order_stop, iceberg, or twap |
 | params.algoId | <code>string</code> | No | Algo ID "'433845797218942976'" |
 | params.paginate | <code>boolean</code> | No | default false, when true will automatically paginate by calling this endpoint multiple times. See in the docs all the [availble parameters](https://github.com/ccxt/ccxt/wiki/Manual#pagination-params) |
 | params.trailing | <code>boolean</code> | No | set to true if you want to fetch trailing orders |
@@ -986,12 +1023,12 @@ make a withdrawal
 | code | <code>string</code> | Yes | unified currency code |
 | amount | <code>float</code> | Yes | the amount to withdraw |
 | address | <code>string</code> | Yes | the address to withdraw to |
-| tag | <code>string</code> | Yes |  |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.tag | <code>string</code> | No | memo / destination tag, required for currencies in options['withdrawTagRequiredCurrencies'] |
 
 
 ```javascript
-okx.withdraw (code, amount, address, tag, params?)
+okx.withdraw (code, amount, address, params?)
 ```
 
 
@@ -1205,6 +1242,28 @@ okx.transfer (code, amount, fromAccount, toAccount, params?)
 ```
 
 
+<a name="fetchTransfer" id="fetchtransfer"></a>
+
+### fetchTransfer{docsify-ignore}
+fetch a transfer
+
+**Kind**: instance method of [<code>okx</code>](#okx)  
+**Returns**: <code>object</code> - a [transfer structure](https://docs.ccxt.com/?id=transfer-structure)
+
+**See**: https://www.okx.com/docs-v5/en/#funding-account-rest-api-get-funds-transfer-state  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| id | <code>string</code> | Yes | transfer id |
+| code | <code>string</code> | No | unified currency code of the currency transferred |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+okx.fetchTransfer (id, code?, params?)
+```
+
+
 <a name="fetchTransfers" id="fetchtransfers"></a>
 
 ### fetchTransfers{docsify-ignore}
@@ -1307,6 +1366,7 @@ fetch the history of funding payments paid and received on this account
 | since | <code>int</code> | No | the earliest time in ms to fetch funding history for |
 | limit | <code>int</code> | No | the maximum number of funding history structures to retrieve |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.until | <code>int</code> | No | the latest time in ms to fetch funding history for |
 
 
 ```javascript
@@ -1677,23 +1737,24 @@ okx.fetchOpenInterests (symbols, params?)
 <a name="fetchOpenInterestHistory" id="fetchopeninteresthistory"></a>
 
 ### fetchOpenInterestHistory{docsify-ignore}
-Retrieves the open interest history of a currency
+Retrieves the open interest history of a swap or future market, or of a currency when a currency code is given
 
 **Kind**: instance method of [<code>okx</code>](#okx)  
 **Returns**: An array of [open interest structures](https://docs.ccxt.com/?id=open-interest-structure)
 
 **See**
 
-- https://www.okx.com/docs-v5/en/#rest-api-trading-data-get-contracts-open-interest-and-volume
-- https://www.okx.com/docs-v5/en/#rest-api-trading-data-get-options-open-interest-and-volume
+- https://www.okx.com/docs-v5/en/#trading-statistics-rest-api-get-contract-open-interest-history
+- https://www.okx.com/docs-v5/en/#trading-statistics-rest-api-get-contracts-open-interest-and-volume
+- https://www.okx.com/docs-v5/en/#trading-statistics-rest-api-get-options-open-interest-and-volume
 
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
-| symbol | <code>string</code> | Yes | Unified CCXT currency code or unified symbol |
+| symbol | <code>string</code> | Yes | unified symbol of a swap or future market for the history of that instrument, otherwise a unified currency code, or the symbol of a spot or option market, for the aggregate over all contracts of the currency |
 | timeframe | <code>string</code> | Yes | "5m", "1h", or "1d" for option only "1d" or "8h" |
 | since | <code>int</code> | No | The time in ms of the earliest record to retrieve as a unix timestamp |
-| limit | <code>int</code> | No | Not used by okx, but parsed internally by CCXT |
+| limit | <code>int</code> | No | the maximum number of records to retrieve, at most 100 for a swap or future market; not used by the currency aggregate |
 | params | <code>object</code> | No | Exchange specific parameters |
 | params.until | <code>int</code> | No | The time in ms of the latest record to retrieve as a unix timestamp |
 
@@ -1747,6 +1808,35 @@ okx.fetchSettlementHistory (symbol, since?, limit?, params?)
 ```
 
 
+<a name="fetchMySettlementHistory" id="fetchmysettlementhistory"></a>
+
+### fetchMySettlementHistory{docsify-ignore}
+fetches historical settlement records of the user, derived from delivery and exercise account bills
+
+**Kind**: instance method of [<code>okx</code>](#okx)  
+**Returns**: <code>Array&lt;object&gt;</code> - a list of [settlement history objects](https://docs.ccxt.com/?id=settlement-history-structure)
+
+**See**
+
+- https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-bills-details-last-3-months
+- https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-bills-details-last-7-days
+
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| symbol | <code>string</code> | No | unified market symbol of the settlement history |
+| since | <code>int</code> | No | timestamp in ms |
+| limit | <code>int</code> | No | number of records, max 100 |
+| params | <code>object</code> | No | exchange specific params |
+| params.method | <code>string</code> | No | 'privateGetAccountBillsArchive' (default, last 3 months) or 'privateGetAccountBills' (last 7 days) |
+| params.until | <code>int</code> | No | timestamp in ms of the latest record to fetch |
+
+
+```javascript
+okx.fetchMySettlementHistory (symbol?, since?, limit?, params?)
+```
+
+
 <a name="fetchUnderlyingAssets" id="fetchunderlyingassets"></a>
 
 ### fetchUnderlyingAssets{docsify-ignore}
@@ -1795,7 +1885,7 @@ okx.fetchGreeks (symbol, params?)
 fetches all option contracts greeks, financial metrics used to measure the factors that affect the price of an options contract
 
 **Kind**: instance method of [<code>okx</code>](#okx)  
-**Returns**: <code>object</code> - a [greeks structure](https://docs.ccxt.com/?id=greeks-structure)
+**Returns**: <code>object</code> - a dictionary of [greeks structures](https://docs.ccxt.com/?id=greeks-structure) indexed by market symbol
 
 **See**: https://www.okx.com/docs-v5/en/#public-data-rest-api-get-option-market-data  
 
@@ -1826,7 +1916,7 @@ closes open positions for a market
 | --- | --- | --- | --- |
 | symbol | <code>string</code> | Yes | Unified CCXT market symbol |
 | side | <code>string</code> | No | 'buy' or 'sell', leave as undefined in net mode |
-| params | <code>object</code> | No | extra parameters specific to the okx api endpoint |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 | params.clientOrderId | <code>string</code> | No | a unique identifier for the order |
 | params.marginMode | <code>string</code> | No | 'cross' or 'isolated', default is 'cross; |
 | params.code | <code>string</code> | No | *required in the case of closing cross MARGIN position for Single-currency margin* margin currency EXCHANGE SPECIFIC PARAMETERS |
@@ -2015,7 +2105,7 @@ fetches the history of margin added or reduced from contract isolated positions
 | type | <code>string</code> | No | "add" or "reduce" |
 | since | <code>int</code> | No | the earliest time in ms to fetch margin adjustment history for |
 | limit | <code>int</code> | No | the maximum number of entries to retrieve |
-| params | <code>object</code> | Yes | extra parameters specific to the exchange api endpoint |
+| params | <code>object</code> | Yes | extra parameters specific to the exchange API endpoint |
 | params.auto | <code>boolean</code> | No | true if fetching auto margin increases |
 
 
@@ -2039,7 +2129,7 @@ fetches historical positions
 | symbols | <code>string</code> | No | unified market symbols |
 | since | <code>int</code> | No | timestamp in ms of the earliest position to fetch |
 | limit | <code>int</code> | No | the maximum amount of records to fetch, default=100, max=100 |
-| params | <code>object</code> | Yes | extra parameters specific to the exchange api endpoint |
+| params | <code>object</code> | Yes | extra parameters specific to the exchange API endpoint |
 | params.marginMode | <code>string</code> | No | "cross" or "isolated" EXCHANGE SPECIFIC PARAMETERS |
 | params.instType | <code>string</code> | No | margin, swap, futures or option |
 | params.type | <code>string</code> | No | the type of latest close position 1: close position partially, 2：close all, 3：liquidation, 4：partial liquidation; 5：adl, is it is the latest type if there are several types for the same position |
@@ -2326,6 +2416,50 @@ okx.watchMarkPrices (symbols?, params?)
 ```
 
 
+<a name="unWatchMarkPrice" id="unwatchmarkprice"></a>
+
+### unWatchMarkPrice{docsify-ignore}
+unWatches a mark price
+
+**Kind**: instance method of [<code>okx</code>](#okx)  
+**Returns**: <code>object</code> - a [ticker structure](https://docs.ccxt.com/?id=ticker-structure)
+
+**See**: https://www.okx.com/docs-v5/en/#public-data-websocket-mark-price-channel  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| symbol | <code>string</code> | Yes | unified symbol of the market to stop watching the mark price for |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.channel | <code>string</code> | No | the channel to unsubscribe from, mark-price by default |
+
+
+```javascript
+okx.unWatchMarkPrice (symbol, params?)
+```
+
+
+<a name="unWatchMarkPrices" id="unwatchmarkprices"></a>
+
+### unWatchMarkPrices{docsify-ignore}
+unWatches mark prices
+
+**Kind**: instance method of [<code>okx</code>](#okx)  
+**Returns**: <code>object</code> - a [ticker structure](https://docs.ccxt.com/?id=ticker-structure)
+
+**See**: https://www.okx.com/docs-v5/en/#public-data-websocket-mark-price-channel  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| symbols | <code>Array&lt;string&gt;</code> | No | unified symbols of the markets to stop watching the mark price for |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.channel | <code>string</code> | No | the channel to unsubscribe from, mark-price by default |
+
+
+```javascript
+okx.unWatchMarkPrices (symbols?, params?)
+```
+
+
 <a name="unWatchTickers" id="unwatchtickers"></a>
 
 ### unWatchTickers{docsify-ignore}
@@ -2356,12 +2490,17 @@ watches best bid & ask for symbols
 **Kind**: instance method of [<code>okx</code>](#okx)  
 **Returns**: <code>object</code> - a [ticker structure](https://docs.ccxt.com/?id=ticker-structure)
 
-**See**: https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-tickers-channel  
+**See**
+
+- https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-order-book-channel
+- https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-tickers-channel
+
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
 | symbols | <code>Array&lt;string&gt;</code> | Yes | unified symbol of the market to fetch the ticker for |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.channel | <code>string</code> | No | the channel to subscribe to, 'bbo-tbt' (default, 10ms L1) or 'tickers' (100ms) |
 
 
 ```javascript
@@ -2423,6 +2562,7 @@ watches historical candlestick data containing the open, high, low, and close pr
 **Kind**: instance method of [<code>okx</code>](#okx)  
 **Returns**: <code>Array&lt;Array&lt;int&gt;&gt;</code> - A list of candles ordered as timestamp, open, high, low, close, volume
 
+**See**: https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-candlesticks-channel  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2446,6 +2586,7 @@ watches historical candlestick data containing the open, high, low, and close pr
 **Kind**: instance method of [<code>okx</code>](#okx)  
 **Returns**: <code>Array&lt;Array&lt;int&gt;&gt;</code> - A list of candles ordered as timestamp, open, high, low, close, volume
 
+**See**: https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-candlesticks-channel  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2467,6 +2608,7 @@ watches historical candlestick data containing the open, high, low, and close pr
 **Kind**: instance method of [<code>okx</code>](#okx)  
 **Returns**: <code>Array&lt;Array&lt;int&gt;&gt;</code> - A list of candles ordered as timestamp, open, high, low, close, volume
 
+**See**: https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-candlesticks-channel  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2489,6 +2631,7 @@ unWatches historical candlestick data containing the open, high, low, and close 
 **Kind**: instance method of [<code>okx</code>](#okx)  
 **Returns**: <code>Array&lt;Array&lt;int&gt;&gt;</code> - A list of candles ordered as timestamp, open, high, low, close, volume
 
+**See**: https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-candlesticks-channel  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2507,7 +2650,7 @@ okx.unWatchOHLCVForSymbols (symbolsAndTimeframes, params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>okx</code>](#okx)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-order-book-channel  
 
@@ -2516,7 +2659,7 @@ watches information on open orders with bid (buy) and ask (sell) prices, volumes
 | symbol | <code>string</code> | Yes | unified symbol of the market to fetch the order book for |
 | limit | <code>int</code> | No | the maximum amount of order book entries to return |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
-| params.depth | <code>string</code> | No | okx order book depth, can be books, books5, books-l2-tbt, books50-l2-tbt, bbo-tbt |
+| params.depth | <code>string</code> | No | okx order book depth, can be books, books5, books-rpi, books-l2-tbt, books50-l2-tbt, bbo-tbt |
 
 
 ```javascript
@@ -2530,7 +2673,7 @@ okx.watchOrderBook (symbol, limit?, params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>okx</code>](#okx)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-order-book-channel  
 
@@ -2539,7 +2682,7 @@ watches information on open orders with bid (buy) and ask (sell) prices, volumes
 | symbols | <code>Array&lt;string&gt;</code> | Yes | unified array of symbols |
 | limit | <code>int</code> | No | 1,5, 400, 50 (l2-tbt, vip4+) or 40000 (vip5+) the maximum amount of order book entries to return |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
-| params.depth | <code>string</code> | No | okx order book depth, can be books, books5, books-l2-tbt, books50-l2-tbt, bbo-tbt |
+| params.depth | <code>string</code> | No | okx order book depth, can be books, books5, books-rpi, books-l2-tbt, books50-l2-tbt, bbo-tbt |
 
 
 ```javascript
@@ -2553,7 +2696,7 @@ okx.watchOrderBookForSymbols (symbols, limit?, params?)
 unWatches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>okx</code>](#okx)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-order-book-channel  
 
@@ -2562,7 +2705,7 @@ unWatches information on open orders with bid (buy) and ask (sell) prices, volum
 | symbols | <code>Array&lt;string&gt;</code> | Yes | unified array of symbols |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 | params.limit | <code>int</code> | No | the maximum amount of order book entries to return |
-| params.depth | <code>string</code> | No | okx order book depth, can be books, books5, books-l2-tbt, books50-l2-tbt, bbo-tbt |
+| params.depth | <code>string</code> | No | okx order book depth, can be books, books5, books-rpi, books-l2-tbt, books50-l2-tbt, bbo-tbt |
 
 
 ```javascript
@@ -2576,7 +2719,7 @@ okx.unWatchOrderBookForSymbols (symbols, params?)
 unWatches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>okx</code>](#okx)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-order-book-channel  
 
@@ -2585,7 +2728,7 @@ unWatches information on open orders with bid (buy) and ask (sell) prices, volum
 | symbol | <code>string</code> | Yes | unified array of symbols |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 | params.limit | <code>int</code> | No | the maximum amount of order book entries to return |
-| params.depth | <code>string</code> | No | okx order book depth, can be books, books5, books-l2-tbt, books50-l2-tbt, bbo-tbt |
+| params.depth | <code>string</code> | No | okx order book depth, can be books, books5, books-rpi, books-l2-tbt, books50-l2-tbt, bbo-tbt |
 
 
 ```javascript
@@ -2752,7 +2895,7 @@ cancel multiple orders
 **Kind**: instance method of [<code>okx</code>](#okx)  
 **Returns**: <code>object</code> - an list of [order structures](https://docs.ccxt.com/?id=order-structure)
 
-**See**: https://okx-docs.github.io/apidocs/websocket_api/en/#cancel-order-trade  
+**See**: https://www.okx.com/docs-v5/en/#order-book-trading-trade-ws-cancel-order  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2775,7 +2918,7 @@ cancel multiple orders
 **Kind**: instance method of [<code>okx</code>](#okx)  
 **Returns**: <code>object</code> - an list of [order structures](https://docs.ccxt.com/?id=order-structure)
 
-**See**: https://www.okx.com/docs-v5/en/#order-book-trading-trade-ws-mass-cancel-order  
+**See**: https://www.okx.com/docs-v5/en/#order-book-trading-trade-ws-cancel-multiple-orders  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2797,7 +2940,7 @@ cancel all open orders of a type. Only applicable to Option in Portfolio Margin 
 **Kind**: instance method of [<code>okx</code>](#okx)  
 **Returns**: <code>Array&lt;object&gt;</code> - a list of [order structures](https://docs.ccxt.com/?id=order-structure)
 
-**See**: https://docs.okx.com/websockets/#message-cancelAll  
+**See**: https://www.okx.com/docs-v5/en/#order-book-trading-trade-ws-mass-cancel-order  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |

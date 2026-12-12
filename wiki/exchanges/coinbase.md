@@ -42,12 +42,40 @@
 * [fetchConvertQuote](#fetchconvertquote)
 * [createConvertTrade](#createconverttrade)
 * [fetchConvertTrade](#fetchconverttrade)
+* [transfer](#transfer)
 * [closePosition](#closeposition)
 * [fetchPositions](#fetchpositions)
 * [fetchPosition](#fetchposition)
 * [fetchTradingFees](#fetchtradingfees)
 * [fetchPortfolioDetails](#fetchportfoliodetails)
 * [fetchDepositAddresses](#fetchdepositaddresses)
+
+<a name="coinbase" id="coinbase"></a>
+
+### coinbase{docsify-ignore}
+This is the retail Coinbase.com exchange class, covering the Advanced Trade API - the successor
+of the former Coinbase Pro after the Pro/retail unification. Use this class for regular Coinbase.com accounts
+and API keys created at coinbase.com. For the institutional Coinbase Exchange API (exchange.coinbase.com,
+application-gated credentials) see the separate coinbaseexchange class, and for Coinbase International
+derivatives see coinbaseinternational. Historical Coinbase Pro trading data lives in the retail account and
+is accessible through this class.
+
+Instantiation with CDP (Cloud Developer Platform) keys, the current key format, see https://github.com/ccxt/ccxt/issues/23771:
+
+    const exchange = new ccxt.coinbase ({
+        'apiKey': 'organizations/{org_id}/apiKeys/{key_id}', // the full "name" field from the CDP key file
+        'secret': '-----BEGIN EC PRIVATE KEY-----\n...\n-----END EC PRIVATE KEY-----\n', // the "privateKey" field, keep the newlines
+    });
+
+No password/passphrase is used - that field belonged to the old Coinbase Pro keys. If the secret travels
+through an env var or json config, literal backslash-n sequences instead of real newlines will break the
+signature - pass the PEM exactly as issued.
+
+
+```javascript
+coinbase.coinbase ()
+```
+
 
 <a name="fetchTime" id="fetchtime"></a>
 
@@ -336,7 +364,7 @@ query for balance and get the amount of funds available for trading or funds loc
 
 - https://docs.cdp.coinbase.com/api-reference/advanced-trade-api/rest-api/accounts/list-accounts
 - https://docs.cdp.coinbase.com/coinbase-app/track-apis/accounts
-- https://docs.cdp.coinbase.com/api-reference/advanced-trade-api/rest-api/us-derivatives/get-futures-balance-summary
+- https://docs.cdp.coinbase.com/api-reference/advanced-trade-api/rest-api/futures/get-futures-balance-summary
 
 
 | Param | Type | Required | Description |
@@ -452,7 +480,7 @@ cancels an open order
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
 | id | <code>string</code> | Yes | order id |
-| symbol | <code>string</code> | Yes | not used by coinbase cancelOrder() |
+| symbol | <code>string</code> | Yes | not used by cancelOrder() |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 
 
@@ -474,7 +502,7 @@ cancel multiple orders
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
 | ids | <code>Array&lt;string&gt;</code> | Yes | order ids |
-| symbol | <code>string</code> | Yes | not used by coinbase cancelOrders() |
+| symbol | <code>string</code> | Yes | not used by cancelOrders() |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 
 
@@ -720,7 +748,7 @@ coinbase.fetchMyTrades (symbol, since?, limit?, params?)
 fetches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>coinbase</code>](#coinbase)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**
 
@@ -777,14 +805,14 @@ make a withdrawal
 | code | <code>string</code> | Yes | unified currency code |
 | amount | <code>float</code> | Yes | the amount to withdraw |
 | address | <code>string</code> | Yes | the address to withdraw to |
-| tag | <code>string</code> | No | an optional tag for the withdrawal |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.tag | <code>string</code> | No | memo / destination tag, required for currencies in options['withdrawTagRequiredCurrencies'] |
 | params.network | <code>string</code> | No | the cryptocurrency network to use for the withdrawal using the lowercase name like bitcoin, ethereum, solana, etc. |
 | params.travel_rule_data | <code>object</code> | No | some regions require travel rule information for crypto withdrawals, see the exchange docs for details https://docs.cdp.coinbase.com/coinbase-app/transfer-apis/travel-rule |
 
 
 ```javascript
-coinbase.withdraw (code, amount, address, tag?, params?)
+coinbase.withdraw (code, amount, address, params?)
 ```
 
 
@@ -970,6 +998,30 @@ coinbase.fetchConvertTrade (id, code, params?)
 ```
 
 
+<a name="transfer" id="transfer"></a>
+
+### transfer{docsify-ignore}
+transfer currency internally between portfolios of the same account
+
+**Kind**: instance method of [<code>coinbase</code>](#coinbase)  
+**Returns**: <code>object</code> - a [transfer structure](https://docs.ccxt.com/?id=transfer-structure)
+
+**See**: https://docs.cdp.coinbase.com/api-reference/advanced-trade-api/rest-api/portfolios/move-portfolios-funds  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| code | <code>string</code> | Yes | unified currency code |
+| amount | <code>float</code> | Yes | amount to transfer |
+| fromAccount | <code>string</code> | Yes | the portfolio uuid to transfer funds from |
+| toAccount | <code>string</code> | Yes | the portfolio uuid to transfer funds to |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+coinbase.transfer (code, amount, fromAccount, toAccount, params?)
+```
+
+
 <a name="closePosition" id="closeposition"></a>
 
 ### closePosition{docsify-ignore}
@@ -984,7 +1036,7 @@ coinbase.fetchConvertTrade (id, code, params?)
 | --- | --- | --- | --- |
 | symbol | <code>string</code> | Yes | Unified CCXT market symbol |
 | side | <code>string</code> | No | not used by coinbase |
-| params | <code>object</code> | No | extra parameters specific to the coinbase api endpoint |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 | params.clientOrderId | <code>string</code> | Yes | *mandatory* the client order id of the position to close |
 | params.size | <code>float</code> | No | the size of the position to close, optional |
 
@@ -1002,17 +1054,12 @@ fetch all open positions
 **Kind**: instance method of [<code>coinbase</code>](#coinbase)  
 **Returns**: <code>Array&lt;object&gt;</code> - a list of [position structure](https://docs.ccxt.com/?id=position-structure)
 
-**See**
-
-- https://docs.cdp.coinbase.com/api-reference/advanced-trade-api/rest-api/us-derivatives/list-futures-positions
-- https://docs.cdp.coinbase.com/api-reference/advanced-trade-api/rest-api/international-derivatives/list-perpetuals-positions
-
+**See**: https://docs.cdp.coinbase.com/api-reference/advanced-trade-api/rest-api/futures/list-futures-positions  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
 | symbols | <code>Array&lt;string&gt;</code> | No | list of unified market symbols |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
-| params.portfolio | <code>string</code> | No | the portfolio UUID to fetch positions for |
 
 
 ```javascript
@@ -1028,18 +1075,12 @@ fetch data on a single open contract trade position
 **Kind**: instance method of [<code>coinbase</code>](#coinbase)  
 **Returns**: <code>object</code> - a [position structure](https://docs.ccxt.com/?id=position-structure)
 
-**See**
-
-- https://docs.cdp.coinbase.com/api-reference/advanced-trade-api/rest-api/international-derivatives/get-perpetuals-position
-- https://docs.cdp.coinbase.com/api-reference/advanced-trade-api/rest-api/us-derivatives/get-futures-position
-
+**See**: https://docs.cdp.coinbase.com/api-reference/advanced-trade-api/rest-api/futures/get-futures-position  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
-| symbol | <code>string</code> | Yes | unified market symbol of the market the position is held in, default is undefined |
+| symbol | <code>string</code> | Yes | unified market symbol of the market the position is held in |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
-| params.product_id | <code>string</code> | No | *futures only* the product id of the position to fetch, required for futures markets only |
-| params.portfolio | <code>string</code> | No | *perpetual/swaps only* the portfolio UUID to fetch the position for, required for perpetual/swaps markets only |
 
 
 ```javascript

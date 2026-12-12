@@ -19,6 +19,7 @@
 * [createOrder](#createorder)
 * [cancelOrder](#cancelorder)
 * [fetchTransactionFee](#fetchtransactionfee)
+* [fetchDepositWithdrawFee](#fetchdepositwithdrawfee)
 * [fetchDepositsWithdrawals](#fetchdepositswithdrawals)
 * [withdraw](#withdraw)
 * [fetchDepositAddresses](#fetchdepositaddresses)
@@ -89,7 +90,7 @@ indodax.fetchBalance (params?)
 fetches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>indodax</code>](#indodax)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://github.com/btcid/indodax-official-api-docs/blob/master/Public-RestAPI.md#depth  
 
@@ -330,6 +331,27 @@ indodax.fetchTransactionFee (code, params?)
 ```
 
 
+<a name="fetchDepositWithdrawFee" id="fetchdepositwithdrawfee"></a>
+
+### fetchDepositWithdrawFee{docsify-ignore}
+fetch the withdrawal fee for a currency; indodax charges no crypto deposit fees, see https://github.com/ccxt/ccxt/issues/25800
+
+**Kind**: instance method of [<code>indodax</code>](#indodax)  
+**Returns**: <code>object</code> - a [fee structure](https://docs.ccxt.com/?id=fee-structure)
+
+**See**: https://github.com/btcid/indodax-official-api-docs/blob/master/Private-RestAPI.md#withdraw-fee-endpoints  
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| code | <code>string</code> | Yes | unified currency code |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+
+
+```javascript
+indodax.fetchDepositWithdrawFee (code, params?)
+```
+
+
 <a name="fetchDepositsWithdrawals" id="fetchdepositswithdrawals"></a>
 
 ### fetchDepositsWithdrawals{docsify-ignore}
@@ -368,12 +390,12 @@ make a withdrawal
 | code | <code>string</code> | Yes | unified currency code |
 | amount | <code>float</code> | Yes | the amount to withdraw |
 | address | <code>string</code> | Yes | the address to withdraw to |
-| tag | <code>string</code> | Yes |  |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.tag | <code>string</code> | No | memo / destination tag, required for currencies in options['withdrawTagRequiredCurrencies'] |
 
 
 ```javascript
-indodax.withdraw (code, amount, address, tag, params?)
+indodax.withdraw (code, amount, address, params?)
 ```
 
 

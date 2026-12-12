@@ -34,6 +34,8 @@
 
 - [ListExchanges](examples/java/ListExchanges.md)
 
+- [LoomConcurrencyBench](examples/java/LoomConcurrencyBench.md)
+
 - [WatchMultipleSymbols](examples/java/WatchMultipleSymbols.md)
 
 - [WatchOHLCV](examples/java/WatchOHLCV.md)
@@ -43,4 +45,6 @@
 - [WatchTicker](examples/java/WatchTicker.md)
 
 - [WatchTrades](examples/java/WatchTrades.md)
+
+- [PolymarketEndToEnd](examples/java/PolymarketEndToEnd.md)
 

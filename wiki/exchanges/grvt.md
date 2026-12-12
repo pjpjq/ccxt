@@ -75,7 +75,7 @@ retrieves data on all markets
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
-| params | <code>object</code> | No | extra parameters specific to the exchange api endpoint |
+| params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 
 
 ```javascript
@@ -130,7 +130,7 @@ grvt.fetchTicker (symbol, params?)
 fetches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>grvt</code>](#grvt)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://github.com/ccxt/ccxt/wiki/Manual#order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://api-docs.grvt.io/market_data_api/#orderbook-levels  
 
@@ -274,7 +274,7 @@ fetch all withdrawals made from an account
 **Kind**: instance method of [<code>grvt</code>](#grvt)  
 **Returns**: <code>Array&lt;object&gt;</code> - a list of [transaction structures](https://docs.ccxt.com/?id=transaction-structure)
 
-**See**: https://docs.backpack.exchange/#tag/Capital/operation/get_withdrawals  
+**See**: https://api-docs.grvt.io/trading_api/#withdrawal-history  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -353,13 +353,13 @@ make a withdrawal
 | code | <code>string</code> | Yes | unified currency code |
 | amount | <code>float</code> | Yes | the amount to withdraw |
 | address | <code>string</code> | Yes | the address to withdraw to |
-| tag | <code>string</code> | Yes |  |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.tag | <code>string</code> | No | memo / destination tag, required for currencies in options['withdrawTagRequiredCurrencies'] |
 | params.network | <code>string</code> | Yes | the network to withdraw on (mandatory) |
 
 
 ```javascript
-grvt.withdraw (code, amount, address, tag, params?)
+grvt.withdraw (code, amount, address, params?)
 ```
 
 
@@ -612,12 +612,12 @@ cancel all open orders in a market
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
-| symbol | <code>string</code> | Yes | cancel alls open orders |
+| symbol | <code>string</code> | No | unified market symbol, only orders in the market of this symbol are cancelled when symbol is not undefined |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
 
 
 ```javascript
-grvt.cancelAllOrders (symbol, params?)
+grvt.cancelAllOrders (symbol?, params?)
 ```
 
 
@@ -673,7 +673,7 @@ watches a price ticker, a statistical calculation with the information calculate
 **Kind**: instance method of [<code>grvt</code>](#grvt)  
 **Returns**: <code>object</code> - a [ticker structure](https://docs.ccxt.com/?id=ticker-structure)
 
-**See**: https://docs.backpack.exchange/#tag/Streams/Public/Ticker  
+**See**: https://api-docs.grvt.io/market_data_streams/#mini-ticker-snap-feed-selector  
 
 | Param | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -786,7 +786,7 @@ grvt.watchOHLCVForSymbols (symbolsAndTimeframes, since?, limit?, params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>grvt</code>](#grvt)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**
 
@@ -812,7 +812,7 @@ grvt.watchOrderBook (symbol, limit?, params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>grvt</code>](#grvt)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**
 

@@ -1,7 +1,7 @@
 package io.github.ccxt.ws;
 
 import io.github.ccxt.Exchange;
-import io.github.ccxt.Helpers;
+import io.github.ccxt.BaseExchange;
 
 import java.util.HashMap;
 import java.util.List;
@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit;
  */
 public class BinanceDemoWsTest {
 
-    static Exchange exchange;
+    static BaseExchange exchange;
     static final String SYMBOL = "BTC/USDT";
     static final int TIMEOUT_SEC = 20;
     static int passed = 0;
@@ -48,7 +48,7 @@ public class BinanceDemoWsTest {
         exchange.enableDemoTrading(true);
         System.out.println("Demo trading enabled");
         System.out.println("Loading markets...");
-        exchange.loadMarkets().join();
+        exchange.loadMarkets(false, new java.util.HashMap<String, Object>()).join();
         System.out.println("Markets loaded. Starting WS tests...\n");
 
         // ── Public endpoints ──
@@ -86,7 +86,7 @@ public class BinanceDemoWsTest {
     static void testPublic(String method, Object... args) {
         System.out.printf("%-40s ", method + "(" + argsToString(args) + ")");
         try {
-            CompletableFuture<Object> future = (CompletableFuture<Object>) Helpers.callDynamically(exchange, method, args);
+            CompletableFuture<Object> future = (CompletableFuture<Object>) io.github.ccxt.TestReflect.callDynamically(exchange, method, args);
             Object result = future.get(TIMEOUT_SEC, TimeUnit.SECONDS);
             if (result == null) {
                 System.out.println("FAIL (null result)");
@@ -117,7 +117,7 @@ public class BinanceDemoWsTest {
     static void testPublicMultiSymbol(String method, List<String> symbols) {
         System.out.printf("%-40s ", method + "(" + symbols + ")");
         try {
-            CompletableFuture<Object> future = (CompletableFuture<Object>) Helpers.callDynamically(exchange, method, new Object[]{symbols});
+            CompletableFuture<Object> future = (CompletableFuture<Object>) io.github.ccxt.TestReflect.callDynamically(exchange, method, new Object[]{symbols});
             Object result = future.get(TIMEOUT_SEC, TimeUnit.SECONDS);
             if (result == null) {
                 System.out.println("FAIL (null result)");
@@ -147,7 +147,7 @@ public class BinanceDemoWsTest {
     static void testPrivate(String method, Object... args) {
         System.out.printf("%-40s ", method + "(" + argsToString(args) + ")");
         try {
-            CompletableFuture<Object> future = (CompletableFuture<Object>) Helpers.callDynamically(exchange, method, args);
+            CompletableFuture<Object> future = (CompletableFuture<Object>) io.github.ccxt.TestReflect.callDynamically(exchange, method, args);
             Object result = future.get(TIMEOUT_SEC, TimeUnit.SECONDS);
             if (result == null) {
                 System.out.println("FAIL (null result)");
@@ -184,7 +184,7 @@ public class BinanceDemoWsTest {
     static void testPrivateAuth(String method, Object... args) {
         System.out.printf("%-40s ", method + "(" + argsToString(args) + ")");
         try {
-            CompletableFuture<Object> future = (CompletableFuture<Object>) Helpers.callDynamically(exchange, method, args);
+            CompletableFuture<Object> future = (CompletableFuture<Object>) io.github.ccxt.TestReflect.callDynamically(exchange, method, args);
             Object result = future.get(10, TimeUnit.SECONDS);
             if (result == null) {
                 System.out.println("PASS  (auth ok, null data — expected on sandbox)");

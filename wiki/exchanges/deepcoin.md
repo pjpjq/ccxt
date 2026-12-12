@@ -78,7 +78,7 @@ deepcoin.fetchMarkets (params?)
 fetches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>deepcoin</code>](#deepcoin)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://www.deepcoin.com/docs/DeepCoinMarket/marketBooks  
 
@@ -1040,7 +1040,7 @@ deepcoin.unWatchOHLCV (symbol, timeframe?, params?)
 watches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>deepcoin</code>](#deepcoin)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - an [order book structure](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://www.deepcoin.com/docs/publicWS/25LevelIncrementalMarketData  
 
@@ -1049,6 +1049,7 @@ watches information on open orders with bid (buy) and ask (sell) prices, volumes
 | symbol | <code>string</code> | Yes | unified symbol of the market to fetch the order book for |
 | limit | <code>int</code> | No | the maximum amount of order book entries to return. |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.aggregation | <code>string</code> | No | price aggregation level of the book, e.g. '0.1' or '0.0001', defaults to the market's price tick size |
 
 
 ```javascript
@@ -1062,7 +1063,7 @@ deepcoin.watchOrderBook (symbol, limit?, params?)
 unWatches information on open orders with bid (buy) and ask (sell) prices, volumes and other data
 
 **Kind**: instance method of [<code>deepcoin</code>](#deepcoin)  
-**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure) indexed by market symbols
+**Returns**: <code>object</code> - A dictionary of [order book structures](https://docs.ccxt.com/?id=order-book-structure)
 
 **See**: https://www.deepcoin.com/docs/publicWS/25LevelIncrementalMarketData  
 
@@ -1070,6 +1071,7 @@ unWatches information on open orders with bid (buy) and ask (sell) prices, volum
 | --- | --- | --- | --- |
 | symbol | <code>string</code> | Yes | unified array of symbols |
 | params | <code>object</code> | No | extra parameters specific to the exchange API endpoint |
+| params.aggregation | <code>string</code> | No | price aggregation level the book was subscribed with, defaults to the market's price tick size |
 
 
 ```javascript
